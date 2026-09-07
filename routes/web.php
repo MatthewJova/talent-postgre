@@ -234,3 +234,14 @@ Route::middleware(['auth'])->prefix('chat')->name('chat.')->group(function () {
     Route::get('/search-users', [ChatController::class, 'searchUsers'])->name('search-users');
     Route::get('/unread-count', [ChatController::class, 'unreadCount'])->name('unread-count');
 });
+
+use Illuminate\Support\Facades\Artisan;
+
+Route::get('/clear-everything', function () {
+    Artisan::call('config:clear');
+    Artisan::call('cache:clear');
+    Artisan::call('route:clear');
+    Artisan::call('view:clear');
+
+    return 'Semua cache berhasil dihapus!';
+});
