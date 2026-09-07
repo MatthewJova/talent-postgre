@@ -2,14 +2,21 @@
 
 namespace App\Services;
 
+use Illuminate\Http\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\ImageManagerStatic as Image;
+use Illuminate\Support\Str;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Encoders\JpegEncoder;
+use Intervention\Image\Encoders\PngEncoder;
+use Intervention\Image\Encoders\WebpEncoder;
+use Intervention\Image\ImageManager;
 
 class FileStorageService
 {
     protected string $disk;
+
     protected string $basePath;
 
     public function __construct()
@@ -29,9 +36,8 @@ class FileStorageService
     /**
      * Upload a file to storage with optional image compression.
      *
-     * @param  UploadedFile  $file
-     * @param  string        $context  e.g. 'task', 'avatar', 'chat'
-     * @param  int|null      $parentId  e.g. task_id, user_id, conversation_id
+     * @param  string  $context  e.g. 'task', 'avatar', 'chat'
+     * @param  int|null  $parentId  e.g. task_id, user_id, conversation_id
      * @return array{path: string, original_name: string, mime_type: string, size: int, extension: string}
      *
      * @throws \Exception
@@ -39,7 +45,7 @@ class FileStorageService
     public function upload(UploadedFile $file, string $context, ?int $parentId = null): array
     {
         $extension = strtolower($file->getClientOriginalExtension());
-        $filename = \Illuminate\Support\Str::uuid() . '.' . $extension;
+        $filename = Str::uuid().'.'.$extension;
         $config = config("files.{$context}");
         $folder = $config['path'] ?? $context;
 
@@ -55,7 +61,7 @@ class FileStorageService
                 $tempPath = $this->compressImage($file, $extension);
                 $path = Storage::disk($this->disk)->putFileAs(
                     $directory,
-                    new \Illuminate\Http\File($tempPath),
+                    new File($tempPath),
                     $filename
                 );
             } else {
@@ -95,25 +101,22 @@ class FileStorageService
         $maxHeight = (int) config('files.image.max_height', 2000);
         $quality = (int) config('files.image.quality', 85);
 
-        $img = Image::make($file->getRealPath());
-
-        $img->resize($maxWidth, $maxHeight, function ($constraint) {
-            $constraint->aspectRatio();
-            $constraint->upsize();
-        });
+        $manager = ImageManager::usingDriver(Driver::class);
+        $img = $manager->decode($file->getRealPath());
+        $img->scaleDown(width: $maxWidth, height: $maxHeight);
 
         if (in_array($extension, ['jpg', 'jpeg'])) {
-            $img->encode('jpg', $quality);
+            $encoded = $img->encode(new JpegEncoder(quality: $quality));
         } elseif ($extension === 'png') {
-            $img->encode('png');
+            $encoded = $img->encode(new PngEncoder);
         } elseif ($extension === 'webp') {
-            $img->encode('webp', $quality);
+            $encoded = $img->encode(new WebpEncoder(quality: $quality));
         } else {
-            $img->encode($extension, $quality);
+            $encoded = $img->encode(new JpegEncoder(quality: $quality));
         }
 
         $tempPath = tempnam(sys_get_temp_dir(), 'upload_');
-        file_put_contents($tempPath, $img->getEncoded());
+        file_put_contents($tempPath, (string) $encoded);
 
         return $tempPath;
     }
@@ -135,6 +138,7 @@ class FileStorageService
             return false;
         } catch (\Exception $e) {
             Log::error("File deletion failed: {$e->getMessage()}", ['path' => $path]);
+
             return false;
         }
     }
@@ -189,7 +193,7 @@ class FileStorageService
     public function getValidationRules(string $context): array
     {
         $config = config("files.{$context}");
-        if (!$config) {
+        if (! $config) {
             return ['file'];
         }
 
