@@ -131,7 +131,7 @@
                     @endif
 
                     <!-- Hidden file input for avatar -->
-                    <input type="file" id="avatar" name="avatar" accept="image/*" class="hidden"
+                    <input type="file" id="avatar" name="avatar" accept=".jpg,.jpeg,.png,.webp" class="hidden"
                            @change="
                                const file = $event.target.files[0];
                                if (file) {

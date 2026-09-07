@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\FileStorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
@@ -19,21 +19,27 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
+        $extensions = implode(',', config('files.avatar.allowed_extensions'));
+        $maxSize = config('files.avatar.max_size');
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'avatar' => ['nullable', 'image', "mimes:{$extensions}", "max:{$maxSize}"],
             'bio' => ['nullable', 'string', 'max:1000'],
         ]);
 
+        $fileStorage = app(FileStorageService::class);
+
         if ($request->hasFile('avatar')) {
-            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
-                Storage::disk('public')->delete($user->avatar);
+            if ($user->avatar) {
+                $fileStorage->delete($user->avatar);
             }
-            $validated['avatar'] = $request->file('avatar')->store('avatars', 'public');
+            $uploaded = $fileStorage->upload($request->file('avatar'), 'avatar', $user->id);
+            $validated['avatar'] = $uploaded['path'];
         } elseif ($request->input('remove_avatar') === '1') {
-            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
-                Storage::disk('public')->delete($user->avatar);
+            if ($user->avatar) {
+                $fileStorage->delete($user->avatar);
             }
             $validated['avatar'] = null;
         } else {
@@ -65,9 +71,9 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        // Delete avatar file from storage
-        if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
-            Storage::disk('public')->delete($user->avatar);
+        $fileStorage = app(FileStorageService::class);
+        if ($user->avatar) {
+            $fileStorage->delete($user->avatar);
         }
 
         Auth::logout();

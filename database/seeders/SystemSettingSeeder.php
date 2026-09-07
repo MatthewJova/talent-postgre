@@ -19,8 +19,8 @@ class SystemSettingSeeder extends Seeder
             ['group_name' => 'EXP', 'key' => 'base_exp_rate', 'value' => '1', 'type' => 'text'],
 
             // Submission settings
-            ['group_name' => 'Submission', 'key' => 'max_file_size', 'value' => '5120', 'type' => 'text'],
-            ['group_name' => 'Submission', 'key' => 'allowed_file_types', 'value' => 'jpg,jpeg,png,webp', 'type' => 'text'],
+            ['group_name' => 'Submission', 'key' => 'max_file_size', 'value' => '20480', 'type' => 'text'],
+            ['group_name' => 'Submission', 'key' => 'allowed_file_types', 'value' => 'jpg,jpeg,png,webp,gif,pdf,xls,xlsx,zip,rar', 'type' => 'text'],
 
             // Level settings
             ['group_name' => 'Level', 'key' => 'max_level', 'value' => '10', 'type' => 'text'],

@@ -633,7 +633,7 @@
                         this.messageText = '';
                         this.imagePreview = null;
                         this.imageFile = null;
-                        this.activeConversation.last_message = data.message.body || 'Image';
+                        this.activeConversation.last_message = data.message.body || (data.message.message_type === 'image' ? '📎 File' : '📎 Attachment');
                         this.activeConversation.last_message_time = 'Baru saja';
                         this.$nextTick(() => this.scrollToBottom());
                         await this.markAsRead(this.activeConversation.id);
@@ -659,11 +659,17 @@
             handleImageSelect(event) {
                 const file = event.target.files[0];
                 if (!file) return;
-                if (file.size > 5 * 1024 * 1024) { alert('Ukuran gambar maksimal 5MB'); return; }
+                const maxSize = {{ config('files.chat.max_size', 20480) }} * 1024;
+                if (file.size > maxSize) { alert('Ukuran file maksimal ' + Math.round(maxSize / 1024 / 1024) + 'MB'); return; }
                 this.imageFile = file;
-                const reader = new FileReader();
-                reader.onload = (e) => { this.imagePreview = e.target.result; };
-                reader.readAsDataURL(file);
+                const isImage = file.type.startsWith('image/');
+                if (isImage) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => { this.imagePreview = e.target.result; };
+                    reader.readAsDataURL(file);
+                } else {
+                    this.imagePreview = null;
+                }
             },
 
             removeImage() { this.imagePreview = null; this.imageFile = null; },

@@ -67,10 +67,23 @@
                     <h2 class="text-[15px] font-semibold text-gray-900 mb-4">Uploaded Files</h2>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         @foreach($submission->files as $file)
-                            <div class="aspect-square rounded-xl overflow-hidden bg-surface-100 border border-gray-200 cursor-pointer hover:opacity-80 transition-opacity"
-                                 @click="openLightbox('{{ Storage::url($file->file_path) }}', {{ $loop->index }})">
-                                <img src="{{ Storage::url($file->file_path) }}" alt="Submission file" class="w-full h-full object-cover submission-file">
-                            </div>
+                            @php
+                                $ext = strtolower(pathinfo($file->file_path ?? $file->file_name ?? '', PATHINFO_EXTENSION));
+                                $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+                            @endphp
+                            @if($isImage)
+                                <div class="aspect-square rounded-xl overflow-hidden bg-surface-100 border border-gray-200 cursor-pointer hover:opacity-80 transition-opacity"
+                                     @click="openLightbox('{{ Storage::url($file->file_path) }}', {{ $loop->index }})">
+                                    <img src="{{ Storage::url($file->file_path) }}" alt="Submission file" class="w-full h-full object-cover submission-file">
+                                </div>
+                            @else
+                                <a href="{{ Storage::url($file->file_path) }}" target="_blank" rel="noopener noreferrer"
+                                   class="aspect-square rounded-xl overflow-hidden bg-surface-100 border border-gray-200 flex flex-col items-center justify-center p-3 hover:bg-surface-200 transition-colors">
+                                    <i data-lucide="file" class="w-8 h-8 text-surface-400 mb-1"></i>
+                                    <span class="text-[11px] text-surface-500 uppercase font-medium">{{ $ext }}</span>
+                                    <span class="text-[10px] text-surface-400 mt-1 truncate max-w-full">{{ $file->file_name }}</span>
+                                </a>
+                            @endif
                         @endforeach
                     </div>
                 </div>

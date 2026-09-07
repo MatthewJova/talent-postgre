@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\FileStorageService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,7 @@ class Message extends Model
         'attachment_original_name',
         'attachment_size',
         'attachment_mime_type',
+        'disk',
     ];
 
     public function conversation(): BelongsTo
@@ -35,6 +37,17 @@ class Message extends Model
     {
         static::created(function (Message $message) {
             $message->conversation->touch();
+        });
+
+        static::deleted(function (Message $message) {
+            if ($message->hasAttachment()) {
+                $service = app(FileStorageService::class);
+                $disk = $message->disk ?? config('files.disk', 'local');
+
+                if ($service->getDisk() === $disk && $message->attachment_path) {
+                    $service->delete($message->attachment_path);
+                }
+            }
         });
     }
 

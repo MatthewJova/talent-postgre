@@ -6,11 +6,10 @@ use App\Models\Conversation;
 use App\Models\ConversationParticipant;
 use App\Models\Message;
 use App\Models\User;
+use App\Services\FileStorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rules\File;
 
 class ChatController extends Controller
 {
@@ -26,7 +25,6 @@ class ChatController extends Controller
                 $other = $conversation->getOtherParticipant($userId);
                 $myParticipant = $conversation->getParticipant($userId);
 
-                // Get latest message (reorder clears the relationship's default 'oldest' ordering)
                 $lastMessage = $conversation->messages()->reorder()->latest()->first();
 
                 $unreadCount = Message::where('conversation_id', $conversation->id)
@@ -113,9 +111,12 @@ class ChatController extends Controller
             abort(403);
         }
 
+        $extensions = implode(',', config('files.chat.allowed_extensions'));
+        $maxSize = config('files.chat.max_size');
+
         $request->validate([
             'body' => ['nullable', 'string', 'max:5000'],
-            'attachment' => ['nullable', File::image()->max(5120)],
+            'attachment' => ['nullable', 'file', "mimes:{$extensions}", "max:{$maxSize}"],
         ]);
 
         $hasBody = $request->filled('body');
@@ -134,13 +135,15 @@ class ChatController extends Controller
         ];
 
         if ($hasAttachment) {
-            $file = $request->file('attachment');
-            $path = $file->store('chat/attachments', 'public');
+            $fileStorage = app(FileStorageService::class);
+            $uploaded = $fileStorage->upload($request->file('attachment'), 'chat', $conversation->id);
+
             $data['message_type'] = 'image';
-            $data['attachment_path'] = $path;
-            $data['attachment_original_name'] = $file->getClientOriginalName();
-            $data['attachment_size'] = $file->getSize();
-            $data['attachment_mime_type'] = $file->getMimeType();
+            $data['attachment_path'] = $uploaded['path'];
+            $data['attachment_original_name'] = $uploaded['original_name'];
+            $data['attachment_size'] = $uploaded['size'];
+            $data['attachment_mime_type'] = $uploaded['mime_type'];
+            $data['disk'] = $fileStorage->getDisk();
         }
 
         $message = Message::create($data);
@@ -167,10 +170,6 @@ class ChatController extends Controller
     {
         if ($message->user_id !== Auth::id()) {
             abort(403);
-        }
-
-        if ($message->hasAttachment()) {
-            Storage::disk('public')->delete($message->attachment_path);
         }
 
         $message->delete();
@@ -218,11 +217,18 @@ class ChatController extends Controller
             abort(403);
         }
 
-        if (!Storage::disk('public')->exists($message->attachment_path)) {
+        $fileStorage = app(FileStorageService::class);
+        $disk = $message->disk ?? $fileStorage->getDisk();
+
+        if ($disk !== $fileStorage->getDisk()) {
             abort(404);
         }
 
-        return Storage::disk('public')->download(
+        if (!$fileStorage->exists($message->attachment_path)) {
+            abort(404);
+        }
+
+        return $fileStorage->download(
             $message->attachment_path,
             $message->attachment_original_name
         );
@@ -241,7 +247,6 @@ class ChatController extends Controller
     {
         $userId = Auth::id();
 
-        // Single query: join conversations -> participants -> messages, count unread
         $totalUnread = Message::query()
             ->where('user_id', '!=', $userId)
             ->whereExists(function ($q) use ($userId) {

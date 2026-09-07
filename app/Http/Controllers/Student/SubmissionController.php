@@ -7,10 +7,10 @@ use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\TaskAssignment;
 use App\Models\User;
+use App\Services\FileStorageService;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class SubmissionController extends Controller
 {
@@ -22,11 +22,16 @@ class SubmissionController extends Controller
             abort(403);
         }
 
+        $context = 'task';
+        $extensions = implode(',', config('files.task.allowed_extensions'));
+        $maxSize = config('files.task.max_size');
+        $maxFiles = config('files.task.max_files');
+
         $validated = $request->validate([
             'description' => ['nullable', 'string', 'max:2000'],
             'project_url' => ['nullable', 'url', 'max:500'],
-            'files' => ['nullable', 'array', 'max:5'],
-            'files.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'files' => ['nullable', 'array', "max:{$maxFiles}"],
+            'files.*' => ['file', "mimes:{$extensions}", "max:{$maxSize}"],
         ]);
 
         $submission = Submission::create([
@@ -38,16 +43,19 @@ class SubmissionController extends Controller
             'submitted_at' => now(),
         ]);
 
+        $fileStorage = app(FileStorageService::class);
+
         if (!empty($validated['files'])) {
             foreach ($validated['files'] as $file) {
-                $path = $file->store('submissions', 'public');
+                $uploaded = $fileStorage->upload($file, $context, $submission->id);
 
                 SubmissionFile::create([
                     'submission_id' => $submission->id,
-                    'file_name' => $file->getClientOriginalName(),
-                    'file_path' => $path,
-                    'file_type' => $file->getMimeType(),
-                    'file_size' => $file->getSize(),
+                    'file_path' => $uploaded['path'],
+                    'file_name' => $uploaded['original_name'],
+                    'file_type' => $uploaded['mime_type'],
+                    'file_size' => $uploaded['size'],
+                    'disk' => $fileStorage->getDisk(),
                 ]);
             }
         }
@@ -62,7 +70,6 @@ class SubmissionController extends Controller
             ['task_id' => $taskAssignment->task_id, 'submission_id' => $submission->id, 'task_assignment_id' => $taskAssignment->id]
         );
 
-        // Notify teacher
         $teacher = User::find($taskAssignment->assigned_by);
         if ($teacher) {
             NotificationService::create(

@@ -94,8 +94,15 @@
 
                         <!-- File Upload -->
                         <div class="mb-6">
-                            <label class="block text-[13px] font-medium text-gray-700 mb-2">Upload Files (Max 5, Images Only)</label>
-                            <p class="text-[11px] text-surface-500 mb-3">Accepted formats: JPG, JPEG, PNG, WEBP. Max file size: 5MB each.</p>
+                            @php
+                                $taskMaxFiles = config('files.task.max_files', 5);
+                                $taskMaxSize = config('files.task.max_size', 20480);
+                                $taskMaxSizeMB = round($taskMaxSize / 1024);
+                                $taskExtensions = config('files.task.allowed_extensions', []);
+                                $taskExtensionsLabel = strtoupper(implode(', ', $taskExtensions));
+                            @endphp
+                            <label class="block text-[13px] font-medium text-gray-700 mb-2">Upload Files (Max {{ $taskMaxFiles }})</label>
+                            <p class="text-[11px] text-surface-500 mb-3">Accepted formats: {{ $taskExtensionsLabel }}. Max file size: {{ $taskMaxSizeMB }}MB each.</p>
                             
                             <!-- Drop Zone -->
                             <div 
@@ -110,7 +117,7 @@
                                     id="fileInput"
                                     name="files[]" 
                                     multiple 
-                                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                                    accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.xls,.xlsx,.zip,.rar"
                                     class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                     @change="handleFiles($event.target.files)">
                                 
@@ -119,7 +126,7 @@
                                         <i data-lucide="upload-cloud" class="w-6 h-6 text-surface-500"></i>
                                     </div>
                                     <p class="text-[13px] text-gray-600">Drag & drop files here or click to browse</p>
-                                    <p class="text-[11px] text-surface-400 mt-1">Max 5 files, images only</p>
+                                    <p class="text-[11px] text-surface-400 mt-1">Max {{ $taskMaxFiles }} files, {{ $taskExtensionsLabel }}</p>
                                 </div>
 
                                 <!-- Selected Files Preview -->
@@ -131,8 +138,16 @@
                                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                         <template x-for="(file, index) in files" :key="index">
                                             <div class="relative group">
-                                                <div class="aspect-square rounded-xl overflow-hidden bg-surface-100 border border-gray-200">
-                                                    <img :src="file.preview" class="w-full h-full object-cover" alt="Preview">
+                                                <div class="aspect-square rounded-xl overflow-hidden bg-surface-100 border border-gray-200 flex items-center justify-center">
+                                                    <template x-if="file.preview">
+                                                        <img :src="file.preview" class="w-full h-full object-cover" alt="Preview">
+                                                    </template>
+                                                    <template x-if="!file.preview">
+                                                        <div class="flex flex-col items-center justify-center p-3 text-center">
+                                                            <i data-lucide="file" class="w-8 h-8 text-surface-400 mb-1"></i>
+                                                            <span class="text-[11px] text-surface-500 uppercase font-medium" x-text="file.name.split('.').pop()"></span>
+                                                        </div>
+                                                    </template>
                                                 </div>
                                                 <button 
                                                     type="button" 
@@ -226,10 +241,23 @@
                             <h3 class="text-[13px] font-medium text-gray-700 mb-2">Uploaded Files</h3>
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                 @foreach($taskAssignment->submission->files as $file)
-                                    <div class="aspect-square rounded-xl overflow-hidden bg-surface-100 border border-gray-200 cursor-pointer hover:opacity-80 transition-opacity"
-                                         @click="openLightbox('{{ Storage::url($file->file_path) }}', {{ $loop->index }})">
-                                        <img src="{{ Storage::url($file->file_path) }}" alt="Submission file" class="w-full h-full object-cover">
-                                    </div>
+                                    @php
+                                        $ext = strtolower(pathinfo($file->file_path ?? $file->file_name ?? '', PATHINFO_EXTENSION));
+                                        $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+                                    @endphp
+                                    @if($isImage)
+                                        <div class="aspect-square rounded-xl overflow-hidden bg-surface-100 border border-gray-200 cursor-pointer hover:opacity-80 transition-opacity"
+                                             @click="openLightbox('{{ Storage::url($file->file_path) }}', {{ $loop->index }})">
+                                            <img src="{{ Storage::url($file->file_path) }}" alt="Submission file" class="w-full h-full object-cover">
+                                        </div>
+                                    @else
+                                        <a href="{{ Storage::url($file->file_path) }}" target="_blank" rel="noopener noreferrer"
+                                           class="aspect-square rounded-xl overflow-hidden bg-surface-100 border border-gray-200 flex flex-col items-center justify-center p-3 hover:bg-surface-200 transition-colors">
+                                            <i data-lucide="file" class="w-8 h-8 text-surface-400 mb-1"></i>
+                                            <span class="text-[11px] text-surface-500 uppercase font-medium">{{ $ext }}</span>
+                                            <span class="text-[10px] text-surface-400 mt-1 truncate max-w-full">{{ $file->file_name }}</span>
+                                        </a>
+                                    @endif
                                 @endforeach
                             </div>
                         </div>
@@ -972,28 +1000,32 @@ function taskSubmission() {
         
         handleFiles(newFiles) {
             this.validationErrors = [];
-            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-            const maxSize = 5 * 1024 * 1024;
+            const allowedTypes = @json(config('files.task.allowed_mimes'));
+            const allowedExtensions = @json(config('files.task.allowed_extensions'));
+            const maxSize = {{ config('files.task.max_size', 20480) }} * 1024;
+            const maxFiles = {{ config('files.task.max_files', 5) }};
             
             for (let i = 0; i < newFiles.length; i++) {
                 const file = newFiles[i];
                 
-                if (this.files.length >= 5) {
-                    this.validationErrors.push('Maximum 5 files allowed.');
+                if (this.files.length >= maxFiles) {
+                    this.validationErrors.push(`Maximum ${maxFiles} files allowed.`);
                     break;
                 }
                 
-                if (!allowedTypes.includes(file.type)) {
-                    this.validationErrors.push(`${file.name}: Invalid file type. Only JPG, JPEG, PNG, WEBP are allowed.`);
+                const ext = file.name.split('.').pop().toLowerCase();
+                if (!allowedExtensions.includes(ext)) {
+                    this.validationErrors.push(`${file.name}: Invalid file type. Allowed: ${allowedExtensions.map(e => e.toUpperCase()).join(', ')}`);
                     continue;
                 }
                 
                 if (file.size > maxSize) {
-                    this.validationErrors.push(`${file.name}: File too large. Maximum size is 5MB.`);
+                    this.validationErrors.push(`${file.name}: File too large. Maximum size is ${Math.round(maxSize / 1024 / 1024)}MB.`);
                     continue;
                 }
                 
-                const preview = URL.createObjectURL(file);
+                const isImage = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type);
+                const preview = isImage ? URL.createObjectURL(file) : null;
                 this.files.push({
                     name: file.name,
                     size: file.size,
