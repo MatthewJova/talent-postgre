@@ -77,7 +77,7 @@
                     </div>
                     <p class="text-[13px] text-surface-500 mt-1">{{ $user->email }}</p>
                     @if($user->username)
-                        <p class="text-[12px] text-surface-400 mt-0.5">@{{ $user->username }}</p>
+                        <p class="text-[12px] text-surface-400 mt-0.5">{{ $user->username }}</p>
                     @endif
                     <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-3 text-[11px] text-surface-400">
                         <span class="flex items-center gap-1">

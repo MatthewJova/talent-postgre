@@ -294,7 +294,7 @@
                 <div class="flex items-center gap-2 flex-wrap">
                     @if($user->username)
                         <span class="text-[11px] text-surface-400 bg-surface-50 px-2 py-0.5 rounded-lg">
-                            @{{ $user->username }}
+                            {{ $user->username }}
                         </span>
                     @endif
                     @if($roleName === 'admin')
