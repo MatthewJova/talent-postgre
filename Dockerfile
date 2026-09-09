@@ -29,8 +29,13 @@ RUN apt-get update && apt-get install -y \
     curl \
     libpq-dev \
     libzip-dev \
+    libpng-dev \
+    libjpeg62-turbo-dev \
+    libwebp-dev \
+    libfreetype6-dev \
     unzip \
-    && docker-php-ext-install pdo_pgsql pgsql bcmath zip \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install pdo_pgsql pgsql bcmath zip gd \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
