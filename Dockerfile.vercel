@@ -55,6 +55,11 @@ COPY --from=frontend /app/public/build ./public/build
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
+# Vercel streams container stdout/stderr to runtime logs.
+RUN printf 'access_log /dev/stdout;\nerror_log /dev/stderr warn;\n' \
+    | cat - /etc/nginx/conf.d/default.conf > /tmp/nginx.conf \
+    && mv /tmp/nginx.conf /etc/nginx/conf.d/default.conf
+
 RUN rm -f /etc/nginx/sites-enabled/default
 
 RUN chown -R www-data:www-data \
@@ -64,8 +69,8 @@ RUN chown -R www-data:www-data \
 ENV APP_ENV=production
 ENV APP_DEBUG=false
 
-# Vercel provides PORT.
-# Locally, default to 10000.
-EXPOSE 10000
+# Vercel routes container traffic to $PORT (default 80).
+# Locally we default to 10000.
+EXPOSE 80
 
-CMD ["sh", "-c", "php-fpm -D && sed -i \"s/listen 10000;/listen ${PORT:-10000};/g\" /etc/nginx/conf.d/default.conf && sed -i \"s/listen \\[::\\]:10000;/listen [::]:${PORT:-10000};/g\" /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"]
+CMD ["sh", "-c", "php-fpm -D && sed -i \"s/listen 10000;/listen ${PORT:-80};/g\" /etc/nginx/conf.d/default.conf && sed -i \"s/listen \\[::\\]:10000;/listen [::]:${PORT:-80};/g\" /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"]
