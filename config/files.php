@@ -38,18 +38,11 @@ return [
     'task' => [
         'max_size' => env('TASK_MAX_FILE_SIZE', 20480),
         'max_files' => env('TASK_MAX_FILES', 5),
-        'allowed_extensions' => ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf', 'xls', 'xlsx', 'zip', 'rar'],
+        'allowed_extensions' => ['pdf', 'xls', 'xlsx'],
         'allowed_mimes' => [
-            'image/jpeg',
-            'image/png',
-            'image/webp',
-            'image/gif',
             'application/pdf',
             'application/vnd.ms-excel',
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'application/zip',
-            'application/x-rar-compressed',
-            'application/vnd.rar',
         ],
         'path' => 'tasks',
     ],
@@ -76,34 +69,6 @@ return [
         'max_width' => 512,
         'max_height' => 512,
         'quality' => 85,
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Chat Attachment Uploads
-    |--------------------------------------------------------------------------
-    |
-    | Configuration for chat message attachment uploads.
-    | Sizes are in kilobytes (KB).
-    |
-    */
-
-    'chat' => [
-        'max_size' => env('CHAT_MAX_FILE_SIZE', 20480),
-        'allowed_extensions' => ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf', 'xls', 'xlsx', 'zip', 'rar'],
-        'allowed_mimes' => [
-            'image/jpeg',
-            'image/png',
-            'image/webp',
-            'image/gif',
-            'application/pdf',
-            'application/vnd.ms-excel',
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'application/zip',
-            'application/x-rar-compressed',
-            'application/vnd.rar',
-        ],
-        'path' => 'chat',
     ],
 
     /*

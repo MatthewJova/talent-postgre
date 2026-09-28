@@ -7,8 +7,8 @@ use App\Models\Submission;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\ProgressService;
+use App\Services\RankingService;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -45,16 +45,7 @@ class DashboardController extends Controller
             ->limit(10)
             ->get();
 
-        // Batch fetch top students with EXP in one query
-        $topStudents = User::whereHas('roles', fn($q) => $q->where('name', 'Siswa'))
-            ->select('users.id', 'users.name')
-            ->selectRaw('COALESCE(SUM(student_exp_transactions.amount), 0) as total_exp')
-            ->leftJoin('student_exp_transactions', 'users.id', '=', 'student_exp_transactions.student_id')
-            ->groupBy('users.id', 'users.name')
-            ->orderByDesc('total_exp')
-            ->take(10)
-            ->get()
-            ->values();
+        $topStudents = RankingService::getTopStudents(10)->values();
 
         return view('teacher.dashboard', compact('stats', 'students', 'pendingSubmissions', 'topStudents'));
     }

@@ -38,7 +38,7 @@
 
             <!-- Submission Form (if no submission yet) -->
             @if(!$taskAssignment->submission)
-                @can('tasks.create')
+                @can('submissions.create')
                 <div class="card p-6">
                     <h2 class="text-[15px] font-semibold text-gray-900 mb-4">Submit Your Work</h2>
                     
@@ -58,7 +58,7 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('student.tasks.submit', $taskAssignment) }}" method="POST" enctype="multipart/form-data">
+                    <form action="{{ route('student.tasks.submit', $taskAssignment) }}" method="POST" enctype="multipart/form-data" @submit.prevent="submitForm($event)">
                         @csrf
                         @method('POST')
 
@@ -117,7 +117,7 @@
                                     id="fileInput"
                                     name="files[]" 
                                     multiple 
-                                    accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.xls,.xlsx,.zip,.rar"
+                                    accept=".pdf,.xls,.xlsx"
                                     class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                     @change="handleFiles($event.target.files)">
                                 
@@ -244,14 +244,22 @@
                                     @php
                                         $ext = strtolower(pathinfo($file->file_path ?? $file->file_name ?? '', PATHINFO_EXTENSION));
                                         $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+                                        $fileUrl = !empty($file->file_path) ? (new \App\Services\FileStorageService)->getPublicUrl($file->file_path) : '';
                                     @endphp
-                                    @if($isImage)
+                                    @if($isImage && $fileUrl)
                                         <div class="aspect-square rounded-xl overflow-hidden bg-surface-100 border border-gray-200 cursor-pointer hover:opacity-80 transition-opacity"
-                                             @click="openLightbox('{{ Storage::url($file->file_path) }}', {{ $loop->index }})">
-                                            <img src="{{ Storage::url($file->file_path) }}" alt="Submission file" class="w-full h-full object-cover">
+                                             @click="openLightbox('{{ $fileUrl }}', {{ $loop->index }})">
+                                            <img src="{{ $fileUrl }}" alt="Submission file" class="w-full h-full object-cover"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                                            <div class="w-full h-full items-center justify-center hidden">
+                                                <div class="text-center">
+                                                    <i data-lucide="image" class="w-8 h-8 text-surface-400 mx-auto mb-1"></i>
+                                                    <span class="text-[10px] text-surface-400">Image unavailable</span>
+                                                </div>
+                                            </div>
                                         </div>
                                     @else
-                                        <a href="{{ Storage::url($file->file_path) }}" target="_blank" rel="noopener noreferrer"
+                                        <a href="{{ $fileUrl }}" target="_blank" rel="noopener noreferrer"
                                            class="aspect-square rounded-xl overflow-hidden bg-surface-100 border border-gray-200 flex flex-col items-center justify-center p-3 hover:bg-surface-200 transition-colors">
                                             <i data-lucide="file" class="w-8 h-8 text-surface-400 mb-1"></i>
                                             <span class="text-[11px] text-surface-500 uppercase font-medium">{{ $ext }}</span>
@@ -533,7 +541,7 @@
                                 @if($isOverdue)
                                     <p class="text-[11px] text-red-500 mt-0.5">Overdue by {{ $deadline->diffForHumans(['absolute' => false]) }}</p>
                                 @elseif($isUrgent)
-                                    <p class="text-[11px] text-amber-500 mt-0.5">{{ $deadline->diffForHumans() }}</p>
+                                    <p class="text-[11px] text-amber-500 mt-0.5">{{ $deadline->diffForHumans(['parts' => 2]) }}</p>
                                 @endif
                             @else
                                 <span class="text-[13px] font-medium text-gray-900">-</span>
@@ -624,7 +632,8 @@
 
         <!-- Image -->
         <div class="max-w-4xl max-h-[80vh]">
-            <img :src="lightboxImages[lightboxIndex]" class="max-w-full max-h-[80vh] object-contain rounded-xl" alt="Full size image">
+            <img :src="lightboxImages[lightboxIndex]" class="max-w-full max-h-[80vh] object-contain rounded-xl" alt="Full size image"
+                 onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%23f3f4f6%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%22100%22 y=%22100%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%239ca3af%22 font-size=%2214%22%3EImage not available%3C/text%3E%3C/svg%3E'">
         </div>
 
         <!-- Counter -->
@@ -995,7 +1004,14 @@ function taskSubmission() {
         submitting: false,
         validationErrors: [],
         lightboxOpen: false,
-        lightboxImages: [],
+        lightboxImages: @php
+            $lightboxData = collect($taskAssignment->submission->files ?? [])
+                ->filter(fn($f) => in_array(strtolower(pathinfo($f->file_path ?? '', PATHINFO_EXTENSION)), ['jpg','jpeg','png','gif','webp']))
+                ->map(fn($f) => (new \App\Services\FileStorageService)->getPublicUrl($f->file_path))
+                ->values()
+                ->toArray();
+            echo json_encode($lightboxData);
+        @endphp,
         lightboxIndex: 0,
         
         handleFiles(newFiles) {
@@ -1035,7 +1051,15 @@ function taskSubmission() {
                 });
             }
             
+            this.syncInput();
             this.$nextTick(() => lucide.createIcons());
+        },
+        
+        syncInput() {
+            const input = document.getElementById('fileInput');
+            const dt = new DataTransfer();
+            this.files.forEach(f => dt.items.add(f.file));
+            input.files = dt.files;
         },
         
         handleDrop(event) {
@@ -1047,13 +1071,50 @@ function taskSubmission() {
         removeFile(index) {
             URL.revokeObjectURL(this.files[index].preview);
             this.files.splice(index, 1);
+            this.syncInput();
         },
         
         clearFiles() {
             this.files.forEach(f => URL.revokeObjectURL(f.preview));
             this.files = [];
             this.validationErrors = [];
-            document.getElementById('fileInput').value = '';
+            this.syncInput();
+        },
+
+        async submitForm(e) {
+            this.submitting = true;
+            this.validationErrors = [];
+            const form = e.target;
+            try {
+                const u = new URL(form.action, window.location.origin);
+                form.action = u.pathname + u.search;
+                const formData = new FormData(form);
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    },
+                    body: formData
+                });
+                if (res.redirected) {
+                    window.location.href = res.url;
+                    return;
+                }
+                const data = await res.json();
+                if (res.ok && data.redirect) {
+                    const r = new URL(data.redirect, window.location.origin);
+                    window.location.href = r.pathname + r.search;
+                } else if (data.errors) {
+                    Object.values(data.errors).flat().forEach(err => this.validationErrors.push(err));
+                } else if (data.message) {
+                    this.validationErrors.push(data.message);
+                }
+            } catch (err) {
+                form.submit();
+                return;
+            }
+            this.submitting = false;
         },
         
         formatFileSize(bytes) {
@@ -1065,7 +1126,6 @@ function taskSubmission() {
         },
         
         openLightbox(src, index) {
-            this.lightboxImages = Array.from(document.querySelectorAll('[x-data] img[alt="Submission file"]')).map(img => img.src);
             this.lightboxIndex = index;
             this.lightboxOpen = true;
             this.$nextTick(() => lucide.createIcons());

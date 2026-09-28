@@ -10,7 +10,7 @@
         'siswa' => 'badge-success',
         default => 'badge-primary',
     };
-    $avatarUrl = $user->avatar ? asset('storage/' . $user->avatar) : null;
+    $avatarUrl = $user->avatar ? (new \App\Services\FileStorageService)->getPublicUrl($user->avatar) : null;
 @endphp
 
 @section('content')
@@ -102,7 +102,7 @@
 
             <!-- Profile Information Form -->
             <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data"
-                  class="card overflow-hidden">
+                  class="card overflow-hidden" @submit.prevent="submitForm($event)">
                 @csrf
                 @method('PUT')
 
@@ -188,9 +188,18 @@
                 </div>
 
                 <div class="px-5 sm:px-6 py-4 bg-surface-50 border-t border-gray-100 flex justify-end">
-                    <button type="submit" class="btn-primary">
-                        <i data-lucide="save" class="w-4 h-4"></i>
-                        Save Changes
+                    <button type="submit" :disabled="submitting" class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span x-show="!submitting" class="flex items-center">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            Save Changes
+                        </span>
+                        <span x-show="submitting" class="flex items-center">
+                            <svg class="animate-spin -ml-1 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Saving...
+                        </span>
                     </button>
                 </div>
             </form>
@@ -356,6 +365,47 @@ function profilePage() {
         showCurrentPassword: false,
         showNewPassword: false,
         showConfirmPassword: false,
+        submitting: false,
+
+        async submitForm(e) {
+            this.submitting = true;
+            const form = e.target;
+            try {
+                const u = new URL(form.action, window.location.origin);
+                form.action = u.pathname + u.search;
+                const formData = new FormData(form);
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    },
+                    body: formData
+                });
+                if (res.redirected) {
+                    window.location.href = res.url;
+                    return;
+                }
+                const data = await res.json();
+                if (res.ok && data.redirect) {
+                    const r = new URL(data.redirect, window.location.origin);
+                    window.location.href = r.pathname + r.search;
+                } else if (data.errors) {
+                    const errDiv = form.querySelector('.p-4.bg-red-50');
+                    if (errDiv) errDiv.remove();
+                    const errHtml = Object.values(data.errors).flat().map(e => '<p class="text-[13px] text-red-600">' + e + '</p>').join('');
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'p-4 bg-red-50 border border-red-200 rounded-xl';
+                    wrapper.innerHTML = '<div class="flex items-start gap-3"><i data-lucide="alert-circle" class="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0"></i><div>' + errHtml + '</div></div>';
+                    form.querySelector('.space-y-5').prepend(wrapper);
+                    lucide.createIcons();
+                }
+            } catch (e) {
+                form.submit();
+                return;
+            }
+            this.submitting = false;
+        }
     };
 }
 </script>

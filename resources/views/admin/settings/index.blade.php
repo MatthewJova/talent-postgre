@@ -11,7 +11,7 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('admin.settings.update') }}">
+    <form method="POST" action="{{ route('admin.settings.update') }}" @submit.prevent="saveSettings()">
         @csrf
         @method('PUT')
 
@@ -132,6 +132,33 @@ function settingsManager() {
         messageType: '',
         toggleSetting(key) {
             this.settings[key] = (this.settings[key] === '1' || this.settings[key] === 'true') ? '0' : '1';
+        },
+        async saveSettings() {
+            this.saving = true;
+            this.message = '';
+            const form = this.$el.querySelector('form');
+            const formData = new FormData(form);
+            try {
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'X-HTTP-Method-Override': 'PUT'
+                    },
+                    body: formData
+                });
+                if (res.ok) {
+                    this.message = 'Settings saved successfully.';
+                    this.messageType = 'success';
+                } else {
+                    this.message = 'Failed to save settings.';
+                    this.messageType = 'error';
+                }
+            } catch (e) {
+                this.message = 'An error occurred.';
+                this.messageType = 'error';
+            }
+            this.saving = false;
         }
     }
 }

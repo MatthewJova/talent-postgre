@@ -73,11 +73,11 @@
                             @endphp
                             @if($isImage)
                                 <div class="aspect-square rounded-xl overflow-hidden bg-surface-100 border border-gray-200 cursor-pointer hover:opacity-80 transition-opacity"
-                                     @click="openLightbox('{{ Storage::url($file->file_path) }}', {{ $loop->index }})">
-                                    <img src="{{ Storage::url($file->file_path) }}" alt="Submission file" class="w-full h-full object-cover submission-file">
+                                     @click="openLightbox('{{ (new \App\Services\FileStorageService)->getPublicUrl($file->file_path) }}', {{ $loop->index }})">
+                                    <img src="{{ (new \App\Services\FileStorageService)->getPublicUrl($file->file_path) }}" alt="Submission file" class="w-full h-full object-cover submission-file">
                                 </div>
                             @else
-                                <a href="{{ Storage::url($file->file_path) }}" target="_blank" rel="noopener noreferrer"
+                                <a href="{{ (new \App\Services\FileStorageService)->getPublicUrl($file->file_path) }}" target="_blank" rel="noopener noreferrer"
                                    class="aspect-square rounded-xl overflow-hidden bg-surface-100 border border-gray-200 flex flex-col items-center justify-center p-3 hover:bg-surface-200 transition-colors">
                                     <i data-lucide="file" class="w-8 h-8 text-surface-400 mb-1"></i>
                                     <span class="text-[11px] text-surface-500 uppercase font-medium">{{ $ext }}</span>

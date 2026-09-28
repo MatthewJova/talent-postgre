@@ -158,7 +158,7 @@
                             <td class="table-cell">
                                 <div class="flex items-center gap-3">
                                     @if($user->avatar)
-                                        <img src="{{ asset('storage/' . $user->avatar) }}"
+                                        <img src="{{ (new \App\Services\FileStorageService)->getPublicUrl($user->avatar) }}"
                                              alt="{{ $user->name }}"
                                              class="w-10 h-10 rounded-full object-cover ring-2 ring-surface-100">
                                     @else
@@ -253,7 +253,7 @@
                 <div class="flex items-start justify-between mb-3">
                     <div class="flex items-center gap-3">
                         @if($user->avatar)
-                            <img src="{{ asset('storage/' . $user->avatar) }}"
+                            <img src="{{ (new \App\Services\FileStorageService)->getPublicUrl($user->avatar) }}"
                                  alt="{{ $user->name }}"
                                  class="w-11 h-11 rounded-full object-cover ring-2 ring-surface-100">
                         @else

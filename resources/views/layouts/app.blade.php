@@ -87,7 +87,7 @@
                 <div class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.06] hover:bg-white/[0.06] transition-colors duration-200">
                     <div class="relative flex-shrink-0">
                         @if($user->avatar)
-                            <img src="{{ Storage::url($user->avatar) }}" alt="{{ $user->name }}" class="w-9 h-9 rounded-lg object-cover ring-2 ring-primary-500/30">
+                            <img src="{{ (new \App\Services\FileStorageService)->getPublicUrl($user->avatar) }}" alt="{{ $user->name }}" class="w-9 h-9 rounded-lg object-cover ring-2 ring-primary-500/30">
                         @else
                             <div class="w-9 h-9 bg-gradient-to-br from-primary-500 to-purple-600 rounded-lg flex items-center justify-center ring-2 ring-primary-500/30">
                                 <span class="text-white font-bold text-xs">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
@@ -167,8 +167,8 @@
                     <div class="flex items-center gap-2">
                         <!-- Chat -->
                         <div class="relative">
-                            <button @mousedown="window.dispatchEvent(new CustomEvent('toggle-chat'))"
-                                    class="relative p-2.5 rounded-xl text-surface-400 hover:bg-surface-100 hover:text-surface-600 transition-all duration-200"
+                            <button @click="window.dispatchEvent(new CustomEvent('toggle-chat'))"
+                                    class="chat-toggle-trigger relative p-2.5 rounded-xl text-surface-400 hover:bg-surface-100 hover:text-surface-600 transition-all duration-200"
                                     aria-label="Open chat">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"/></svg>
                                 <span id="chat-unread-badge"
@@ -431,14 +431,12 @@
     function floatingChat() {
         return {
             isOpen: false,
-            justToggled: false,
             conversations: [],
             messages: [],
             activeConversation: null,
             currentUserId: {{ auth()->id() ?? 'null' }},
             messageText: '',
-            imagePreview: null,
-            imageFile: null,
+            sendError: null,
             sending: false,
             loadingConversations: false,
             loadingMessages: false,
@@ -488,7 +486,6 @@
             },
 
             toggleChat() {
-                this.justToggled = true;
                 this.isOpen = !this.isOpen;
                 if (this.isOpen) {
                     this.loadConversations();
@@ -496,7 +493,6 @@
                 } else {
                     this.stopListPolling();
                 }
-                setTimeout(() => { this.justToggled = false; }, 200);
             },
 
             async loadConversations() {
@@ -525,6 +521,7 @@
                 this.activeConversation = conv;
                 this.messages = [];
                 this.newMessageCount = 0;
+                this.sendError = null;
                 this.loadingMessages = true;
                 this.showNewChat = false;
                 this.searchQuery = '';
@@ -612,11 +609,11 @@
             },
 
             async sendMessage() {
-                if ((!this.messageText.trim() && !this.imageFile) || this.sending) return;
+                if (!this.messageText.trim() || this.sending) return;
                 this.sending = true;
+                this.sendError = null;
                 const formData = new FormData();
-                if (this.messageText.trim()) formData.append('body', this.messageText.trim());
-                if (this.imageFile) formData.append('attachment', this.imageFile);
+                formData.append('body', this.messageText.trim());
                 try {
                     const res = await fetch('{{ route("chat.messages.store", "__ID__") }}'.replace('__ID__', this.activeConversation.id), {
                         method: 'POST',
@@ -627,18 +624,25 @@
                         body: formData
                     });
                     const data = await res.json();
+                    if (!res.ok) {
+                        this.sendError = (data.errors && Object.values(data.errors).flat()[0])
+                            || data.message
+                            || 'Gagal mengirim pesan.';
+                        return;
+                    }
                     if (data.message) {
                         this.messages.push(data.message);
                         this.lastMessageId = data.message.id;
                         this.messageText = '';
-                        this.imagePreview = null;
-                        this.imageFile = null;
-                        this.activeConversation.last_message = data.message.body || (data.message.message_type === 'image' ? '📎 File' : '📎 Attachment');
+                        this.activeConversation.last_message = data.message.body || 'Pesan';
                         this.activeConversation.last_message_time = 'Baru saja';
                         this.$nextTick(() => this.scrollToBottom());
                         await this.markAsRead(this.activeConversation.id);
                     }
-                } catch (e) { console.error(e); }
+                } catch (e) {
+                    console.error(e);
+                    this.sendError = 'Gagal mengirim pesan. Periksa koneksi Anda.';
+                }
                 this.sending = false;
             },
 
@@ -655,24 +659,6 @@
                     this.messages = this.messages.filter(m => m.id !== msg.id);
                 } catch (e) {}
             },
-
-            handleImageSelect(event) {
-                const file = event.target.files[0];
-                if (!file) return;
-                const maxSize = {{ config('files.chat.max_size', 20480) }} * 1024;
-                if (file.size > maxSize) { alert('Ukuran file maksimal ' + Math.round(maxSize / 1024 / 1024) + 'MB'); return; }
-                this.imageFile = file;
-                const isImage = file.type.startsWith('image/');
-                if (isImage) {
-                    const reader = new FileReader();
-                    reader.onload = (e) => { this.imagePreview = e.target.result; };
-                    reader.readAsDataURL(file);
-                } else {
-                    this.imagePreview = null;
-                }
-            },
-
-            removeImage() { this.imagePreview = null; this.imageFile = null; },
 
             async searchUsers() {
                 if (this.searchQuery.length < 2) { this.searchResults = []; return; }

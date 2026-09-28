@@ -113,29 +113,29 @@
     </div>
 
     <!-- Top 3 Podium -->
-    @if($rankings->count() >= 3)
+    @if($topStudents->count() >= 3)
         <div class="grid grid-cols-3 gap-3 sm:gap-4">
             <!-- 2nd Place -->
             <div class="card p-4 sm:p-6 flex flex-col items-center text-center">
                 <div class="relative mb-3">
                     <div class="w-14 h-14 sm:w-16 sm:h-16 bg-surface-100 rounded-full flex items-center justify-center">
-                        @if($rankings[1]->avatar ?? null)
-                            <img src="{{ Storage::url($rankings[1]->avatar) }}" alt="{{ $rankings[1]->name }}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover">
+                        @if($topStudents[1]->avatar ?? null)
+                            <img src="{{ (new \App\Services\FileStorageService)->getPublicUrl($topStudents[1]->avatar) }}" alt="{{ $topStudents[1]->name }}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover">
                         @else
-                            <span class="text-surface-600 font-bold text-lg sm:text-xl">{{ strtoupper(substr($rankings[1]->name, 0, 1)) }}</span>
+                            <span class="text-surface-600 font-bold text-lg sm:text-xl">{{ strtoupper(substr($topStudents[1]->name, 0, 1)) }}</span>
                         @endif
                     </div>
                     <div class="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 w-7 h-7 sm:w-8 sm:h-8 bg-surface-400 rounded-full flex items-center justify-center shadow">
                         <i data-lucide="medal" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white"></i>
                     </div>
                 </div>
-                <p class="text-sm sm:text-lg font-bold text-surface-900 truncate max-w-full">{{ $rankings[1]->name }}</p>
-                @if($rankings[1]->class_name)
-                    <p class="text-[10px] sm:text-[11px] text-surface-500">{{ $rankings[1]->class_name }}</p>
+                <p class="text-sm sm:text-lg font-bold text-surface-900 truncate max-w-full">{{ $topStudents[1]->name }}</p>
+                @if($topStudents[1]->class_name)
+                    <p class="text-[10px] sm:text-[11px] text-surface-500">{{ $topStudents[1]->class_name }}</p>
                 @endif
                 <div class="mt-2 text-center">
-                    <p class="text-[10px] sm:text-[11px] text-surface-500">Level {{ $rankings[1]->level }}</p>
-                    <p class="text-sm sm:text-lg font-bold text-surface-700">{{ number_format($rankings[1]->total_exp) }} EXP</p>
+                    <p class="text-[10px] sm:text-[11px] text-surface-500">Level {{ $topStudents[1]->level }}</p>
+                    <p class="text-sm sm:text-lg font-bold text-surface-700">{{ number_format($topStudents[1]->total_exp) }} EXP</p>
                 </div>
             </div>
 
@@ -143,23 +143,23 @@
             <div class="bg-gradient-to-b from-yellow-50 to-white card border-yellow-200 p-4 sm:p-6 flex flex-col items-center text-center -mt-2 sm:-mt-4">
                 <div class="relative mb-3">
                     <div class="w-16 h-16 sm:w-20 sm:h-20 bg-yellow-100 rounded-full flex items-center justify-center ring-3 sm:ring-4 ring-yellow-300">
-                        @if($rankings[0]->avatar ?? null)
-                            <img src="{{ Storage::url($rankings[0]->avatar) }}" alt="{{ $rankings[0]->name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover">
+                        @if($topStudents[0]->avatar ?? null)
+                            <img src="{{ (new \App\Services\FileStorageService)->getPublicUrl($topStudents[0]->avatar) }}" alt="{{ $topStudents[0]->name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover">
                         @else
-                            <span class="text-yellow-600 font-bold text-xl sm:text-2xl">{{ strtoupper(substr($rankings[0]->name, 0, 1)) }}</span>
+                            <span class="text-yellow-600 font-bold text-xl sm:text-2xl">{{ strtoupper(substr($topStudents[0]->name, 0, 1)) }}</span>
                         @endif
                     </div>
                     <div class="absolute -top-2 -right-1 sm:-top-3 sm:-right-1 w-9 h-9 sm:w-10 sm:h-10 bg-yellow-400 rounded-full flex items-center justify-center shadow-lg">
                         <i data-lucide="trophy" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
                     </div>
                 </div>
-                <p class="text-base sm:text-xl font-bold text-surface-900 truncate max-w-full">{{ $rankings[0]->name }}</p>
-                @if($rankings[0]->class_name)
-                    <p class="text-[10px] sm:text-[11px] text-surface-500">{{ $rankings[0]->class_name }}</p>
+                <p class="text-base sm:text-xl font-bold text-surface-900 truncate max-w-full">{{ $topStudents[0]->name }}</p>
+                @if($topStudents[0]->class_name)
+                    <p class="text-[10px] sm:text-[11px] text-surface-500">{{ $topStudents[0]->class_name }}</p>
                 @endif
                 <div class="mt-2 text-center">
-                    <p class="text-[10px] sm:text-[11px] text-surface-500">Level {{ $rankings[0]->level }}</p>
-                    <p class="text-base sm:text-xl font-bold text-yellow-600">{{ number_format($rankings[0]->total_exp) }} EXP</p>
+                    <p class="text-[10px] sm:text-[11px] text-surface-500">Level {{ $topStudents[0]->level }}</p>
+                    <p class="text-base sm:text-xl font-bold text-yellow-600">{{ number_format($topStudents[0]->total_exp) }} EXP</p>
                 </div>
             </div>
 
@@ -167,23 +167,23 @@
             <div class="card p-4 sm:p-6 flex flex-col items-center text-center">
                 <div class="relative mb-3">
                     <div class="w-14 h-14 sm:w-16 sm:h-16 bg-orange-50 rounded-full flex items-center justify-center">
-                        @if($rankings[2]->avatar ?? null)
-                            <img src="{{ Storage::url($rankings[2]->avatar) }}" alt="{{ $rankings[2]->name }}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover">
+                        @if($topStudents[2]->avatar ?? null)
+                            <img src="{{ (new \App\Services\FileStorageService)->getPublicUrl($topStudents[2]->avatar) }}" alt="{{ $topStudents[2]->name }}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover">
                         @else
-                            <span class="text-orange-600 font-bold text-lg sm:text-xl">{{ strtoupper(substr($rankings[2]->name, 0, 1)) }}</span>
+                            <span class="text-orange-600 font-bold text-lg sm:text-xl">{{ strtoupper(substr($topStudents[2]->name, 0, 1)) }}</span>
                         @endif
                     </div>
                     <div class="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 w-7 h-7 sm:w-8 sm:h-8 bg-orange-400 rounded-full flex items-center justify-center shadow">
                         <i data-lucide="award" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white"></i>
                     </div>
                 </div>
-                <p class="text-sm sm:text-lg font-bold text-surface-900 truncate max-w-full">{{ $rankings[2]->name }}</p>
-                @if($rankings[2]->class_name)
-                    <p class="text-[10px] sm:text-[11px] text-surface-500">{{ $rankings[2]->class_name }}</p>
+                <p class="text-sm sm:text-lg font-bold text-surface-900 truncate max-w-full">{{ $topStudents[2]->name }}</p>
+                @if($topStudents[2]->class_name)
+                    <p class="text-[10px] sm:text-[11px] text-surface-500">{{ $topStudents[2]->class_name }}</p>
                 @endif
                 <div class="mt-2 text-center">
-                    <p class="text-[10px] sm:text-[11px] text-surface-500">Level {{ $rankings[2]->level }}</p>
-                    <p class="text-sm sm:text-lg font-bold text-orange-600">{{ number_format($rankings[2]->total_exp) }} EXP</p>
+                    <p class="text-[10px] sm:text-[11px] text-surface-500">Level {{ $topStudents[2]->level }}</p>
+                    <p class="text-sm sm:text-lg font-bold text-orange-600">{{ number_format($topStudents[2]->total_exp) }} EXP</p>
                 </div>
             </div>
         </div>
@@ -232,7 +232,7 @@
                                 <a href="{{ route('teacher.students.show', $student) }}" class="flex items-center gap-3 group">
                                     <div class="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center shrink-0">
                                         @if($student->avatar ?? null)
-                                            <img src="{{ Storage::url($student->avatar) }}" alt="{{ $student->name }}" class="w-10 h-10 rounded-full object-cover">
+                                            <img src="{{ (new \App\Services\FileStorageService)->getPublicUrl($student->avatar) }}" alt="{{ $student->name }}" class="w-10 h-10 rounded-full object-cover">
                                         @else
                                             <span class="text-primary-600 font-semibold text-[13px]">{{ strtoupper(substr($student->name, 0, 1)) }}</span>
                                         @endif
@@ -307,7 +307,7 @@
                     <!-- Avatar -->
                     <div class="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center shrink-0">
                         @if($student->avatar ?? null)
-                            <img src="{{ Storage::url($student->avatar) }}" alt="{{ $student->name }}" class="w-10 h-10 rounded-full object-cover">
+                            <img src="{{ (new \App\Services\FileStorageService)->getPublicUrl($student->avatar) }}" alt="{{ $student->name }}" class="w-10 h-10 rounded-full object-cover">
                         @else
                             <span class="text-primary-600 font-semibold text-[13px]">{{ strtoupper(substr($student->name, 0, 1)) }}</span>
                         @endif

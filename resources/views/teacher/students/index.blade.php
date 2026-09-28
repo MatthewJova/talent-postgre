@@ -34,7 +34,7 @@
                 <div class="flex flex-col items-center text-center">
                     <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mb-3 group-hover:bg-primary-200 transition-colors">
                         @if($student->avatar ?? null)
-                            <img src="{{ Storage::url($student->avatar) }}" alt="{{ $student->name }}" class="w-16 h-16 rounded-full object-cover">
+                            <img src="{{ (new \App\Services\FileStorageService)->getPublicUrl($student->avatar) }}" alt="{{ $student->name }}" class="w-16 h-16 rounded-full object-cover">
                         @else
                             <span class="text-primary-600 font-bold text-xl">{{ strtoupper(substr($student->name, 0, 1)) }}</span>
                         @endif

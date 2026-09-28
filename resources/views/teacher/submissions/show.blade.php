@@ -138,15 +138,15 @@
                             @endphp
                             @if($isImage)
                                 <div class="relative group cursor-pointer rounded-xl overflow-hidden border border-surface-200 aspect-square"
-                                     @click="lightboxOpen = true; lightboxSrc = '{{ Storage::url($file->file_path) }}'">
-                                    <img src="{{ Storage::url($file->file_path) }}" alt="{{ $file->file_name ?? 'File' }}"
+                                     @click="lightboxOpen = true; lightboxSrc = '{{ (new \App\Services\FileStorageService)->getPublicUrl($file->file_path) }}'">
+                                    <img src="{{ (new \App\Services\FileStorageService)->getPublicUrl($file->file_path) }}" alt="{{ $file->file_name ?? 'File' }}"
                                          class="w-full h-full object-cover" loading="lazy">
                                     <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
                                         <i data-lucide="maximize-2" class="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity"></i>
                                     </div>
                                 </div>
                             @else
-                                <a href="{{ Storage::url($file->file_path) }}" target="_blank" rel="noopener noreferrer"
+                                <a href="{{ (new \App\Services\FileStorageService)->getPublicUrl($file->file_path) }}" target="_blank" rel="noopener noreferrer"
                                    class="flex items-center gap-3 p-3 border border-surface-200 rounded-xl hover:bg-surface-50 transition-colors">
                                     <i data-lucide="file" class="w-8 h-8 text-surface-400 shrink-0"></i>
                                     <div class="min-w-0">

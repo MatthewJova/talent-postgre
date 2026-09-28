@@ -203,7 +203,7 @@ Route::middleware(['auth', 'menu.visible'])->prefix('student')->name('student.')
     Route::get('tasks/{taskAssignment}', [StudentTaskController::class, 'show'])->name('tasks.show')
         ->middleware('permission:tasks.view');
     Route::post('tasks/{taskAssignment}/submit', [StudentSubmissionController::class, 'store'])->name('tasks.submit')
-        ->middleware('permission:tasks.create');
+        ->middleware('permission:submissions.create');
     Route::get('submissions/{submission}', [StudentSubmissionController::class, 'show'])->name('submissions.show')
         ->middleware('permission:submissions.view');
     Route::get('progress', [StudentProgressController::class, 'index'])->name('progress.index')

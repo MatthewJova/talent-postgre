@@ -55,21 +55,37 @@ class FileStorageService
 
         $isImage = in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
         $tempPath = null;
+        $compressMs = 0;
+        $putMs = 0;
 
         try {
             if ($isImage) {
+                $tC = microtime(true);
                 $tempPath = $this->compressImage($file, $extension);
+                $compressMs = (int) round((microtime(true) - $tC) * 1000);
+                $tP = microtime(true);
                 $path = Storage::disk($this->disk)->putFileAs(
                     $directory,
                     new File($tempPath),
                     $filename
                 );
+                $putMs = (int) round((microtime(true) - $tP) * 1000);
+                $finalSize = (int) filesize($tempPath);
             } else {
+                $tP = microtime(true);
                 $path = $file->storeAs($directory, $filename, $this->disk);
+                $putMs = (int) round((microtime(true) - $tP) * 1000);
+                $finalSize = $file->getSize();
             }
 
             $finalPath = "{$directory}/{$filename}";
-            $finalSize = Storage::disk($this->disk)->size($finalPath);
+
+            Log::info('file_storage_timing', [
+                'context' => $context,
+                'is_image' => $isImage,
+                'compress_ms' => $compressMs,
+                'put_ms' => $putMs,
+            ]);
 
             return [
                 'path' => $finalPath,
@@ -131,11 +147,7 @@ class FileStorageService
                 return false;
             }
 
-            if (Storage::disk($this->disk)->exists($path)) {
-                return Storage::disk($this->disk)->delete($path);
-            }
-
-            return false;
+            return Storage::disk($this->disk)->delete($path);
         } catch (\Exception $e) {
             Log::error("File deletion failed: {$e->getMessage()}", ['path' => $path]);
 
@@ -162,6 +174,27 @@ class FileStorageService
     {
         if (empty($path)) {
             return '';
+        }
+
+        return Storage::disk($this->disk)->url($path);
+    }
+
+    /**
+     * Get the public URL for a file, using Supabase public REST API for supabase disk.
+     */
+    public function getPublicUrl(string $path): string
+    {
+        if (empty($path)) {
+            return '';
+        }
+
+        if ($this->disk === 'supabase') {
+            $url = config('supabase.url');
+            $bucket = config('supabase.bucket');
+
+            if ($url && $bucket) {
+                return "{$url}/storage/v1/object/public/{$bucket}/{$path}";
+            }
         }
 
         return Storage::disk($this->disk)->url($path);

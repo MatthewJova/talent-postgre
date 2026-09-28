@@ -99,6 +99,13 @@ class ChatController extends Controller
 
         $messages = $query->limit(50)->get();
 
+        $fileStorage = app(FileStorageService::class);
+        $messages->each(function ($message) use ($fileStorage) {
+            if ($message->attachment_path) {
+                $message->setAttribute('attachment_url', $fileStorage->getPublicUrl($message->attachment_path));
+            }
+        });
+
         return response()->json([
             'messages' => $messages,
             'has_more' => $messages->count() === 50,
@@ -111,40 +118,17 @@ class ChatController extends Controller
             abort(403);
         }
 
-        $extensions = implode(',', config('files.chat.allowed_extensions'));
-        $maxSize = config('files.chat.max_size');
-
         $request->validate([
-            'body' => ['nullable', 'string', 'max:5000'],
-            'attachment' => ['nullable', 'file', "mimes:{$extensions}", "max:{$maxSize}"],
+            'body' => ['required', 'string', 'max:5000'],
+            'attachment' => ['prohibited'],
         ]);
 
-        $hasBody = $request->filled('body');
-        $hasAttachment = $request->hasFile('attachment');
-
-        if (!$hasBody && !$hasAttachment) {
-            return response()->json(['message' => 'Pesan tidak boleh kosong.'], 422);
-        }
-
-        $messageType = 'text';
         $data = [
             'conversation_id' => $conversation->id,
             'user_id' => Auth::id(),
             'body' => $request->input('body'),
             'message_type' => 'text',
         ];
-
-        if ($hasAttachment) {
-            $fileStorage = app(FileStorageService::class);
-            $uploaded = $fileStorage->upload($request->file('attachment'), 'chat', $conversation->id);
-
-            $data['message_type'] = 'image';
-            $data['attachment_path'] = $uploaded['path'];
-            $data['attachment_original_name'] = $uploaded['original_name'];
-            $data['attachment_size'] = $uploaded['size'];
-            $data['attachment_mime_type'] = $uploaded['mime_type'];
-            $data['disk'] = $fileStorage->getDisk();
-        }
 
         $message = Message::create($data);
         $message->load('user:id,name,avatar');

@@ -61,6 +61,7 @@ class RolePermissionSeeder extends Seeder
             ],
             'submissions' => [
                 'submissions.view',
+                'submissions.create',
                 'submissions.review',
             ],
             'evaluations' => [
@@ -145,6 +146,7 @@ class RolePermissionSeeder extends Seeder
             'dashboard.view',
             'tasks.view',
             'submissions.view',
+            'submissions.create',
             'ranking.view',
             'notifications.view',
             'comments.create',

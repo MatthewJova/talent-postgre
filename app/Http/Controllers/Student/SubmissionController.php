@@ -11,11 +11,13 @@ use App\Services\FileStorageService;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class SubmissionController extends Controller
 {
     public function store(Request $request, TaskAssignment $taskAssignment)
     {
+        $t0 = microtime(true);
         $student = Auth::user();
 
         if ($taskAssignment->student_id !== $student->id) {
@@ -33,6 +35,7 @@ class SubmissionController extends Controller
             'files' => ['nullable', 'array', "max:{$maxFiles}"],
             'files.*' => ['file', "mimes:{$extensions}", "max:{$maxSize}"],
         ]);
+        $tValidate = microtime(true);
 
         $submission = Submission::create([
             'task_assignment_id' => $taskAssignment->id,
@@ -44,10 +47,17 @@ class SubmissionController extends Controller
         ]);
 
         $fileStorage = app(FileStorageService::class);
+        $uploadTimings = [];
 
         if (!empty($validated['files'])) {
             foreach ($validated['files'] as $file) {
+                $tUpload = microtime(true);
                 $uploaded = $fileStorage->upload($file, $context, $submission->id);
+                $uploadTimings[] = [
+                    'name' => $file->getClientOriginalName(),
+                    'size' => $file->getSize(),
+                    'ms' => (int) round((microtime(true) - $tUpload) * 1000),
+                ];
 
                 SubmissionFile::create([
                     'submission_id' => $submission->id,
@@ -59,6 +69,7 @@ class SubmissionController extends Controller
                 ]);
             }
         }
+        $tUploaded = microtime(true);
 
         $taskAssignment->update(['status' => 'submitted']);
 
@@ -79,6 +90,26 @@ class SubmissionController extends Controller
                 'submission',
                 ['task_id' => $taskAssignment->task_id, 'submission_id' => $submission->id, 'task_assignment_id' => $taskAssignment->id]
             );
+        }
+
+        $tDone = microtime(true);
+
+        Log::info('submission_timing', [
+            'assignment' => $taskAssignment->id,
+            'files' => $uploadTimings,
+            'validate_ms' => (int) round(($tValidate - $t0) * 1000),
+            'upload_total_ms' => (int) round(($tUploaded - $tValidate) * 1000),
+            'notify_ms' => (int) round(($tDone - $tUploaded) * 1000),
+            'total_ms' => (int) round(($tDone - $t0) * 1000),
+        ]);
+
+        if ($request->expectsJson()) {
+            session()->flash('success', 'Submission submitted successfully.');
+
+            return response()->json([
+                'redirect' => route('student.tasks.show', $taskAssignment),
+                'message' => 'Submission submitted successfully.',
+            ]);
         }
 
         return redirect()->route('student.tasks.show', $taskAssignment)

@@ -7,7 +7,7 @@
          x-transition:leave="transition ease-in duration-200"
          x-transition:leave-start="opacity-100 scale-100"
          x-transition:leave-end="opacity-0 scale-90 -translate-y-2"
-         @click.away="if(!isMobile && !justToggled) isOpen = false"
+         @click.away="if(!isMobile && !$event.target.closest('.chat-toggle-trigger')) isOpen = false"
          class="bg-white shadow-2xl border border-gray-200/60 flex flex-col"
          :style="isMobile
              ? 'position:fixed;top:64px;left:0;right:0;bottom:0;width:100%;z-index:99999;border-radius:0;border-width:0'
@@ -176,14 +176,20 @@
                                          :class="msg.user_id === currentUserId
                                              ? 'bg-primary-600 text-white rounded-br-sm shadow-sm'
                                              : 'bg-surface-100 text-surface-800 rounded-bl-sm'">
-                                        <template x-if="msg.message_type === 'image' && msg.attachment_path">
+                                        <template x-if="msg.attachment_path && (msg.attachment_mime_type || '').indexOf('image') === 0 && msg.attachment_url">
                                             <div>
                                                 <a :href="'{{ url('chat/messages') }}/' + msg.id + '/attachment'"
                                                    target="_blank" class="block">
-                                                    <img :src="'{{ url('storage') }}/' + msg.attachment_path"
-                                                         alt="Image"
+                                                    <img :src="msg.attachment_url" alt="Image"
                                                          class="rounded-lg max-w-full max-h-40 object-cover cursor-pointer hover:opacity-90 transition-opacity">
                                                 </a>
+                                            </div>
+                                        </template>
+                                        <template x-if="msg.attachment_path && !((msg.attachment_mime_type || '').indexOf('image') === 0 && msg.attachment_url)">
+                                            <div>
+                                                <a :href="'{{ url('chat/messages') }}/' + msg.id + '/attachment'"
+                                                   target="_blank" class="text-[13px] underline text-primary-600 break-all"
+                                                   x-text="msg.attachment_original_name || '📎 Lampiran'"></a>
                                             </div>
                                         </template>
                                         <template x-if="msg.body">
@@ -219,24 +225,11 @@
                 </button>
             </div>
 
-            <!-- Image Preview -->
-            <div x-show="imagePreview" x-cloak class="px-4 py-2 border-t border-gray-100 bg-surface-50/80">
-                <div class="relative inline-block">
-                    <img :src="imagePreview" class="h-16 rounded-xl object-cover border border-gray-200">
-                    <button @click="removeImage()"
-                            class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs hover:bg-red-600 transition-colors shadow">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                    </button>
-                </div>
-            </div>
-
             <!-- Message Input -->
             <div class="px-3 py-3 border-t border-gray-100 bg-white flex-shrink-0">
+                <div x-show="sendError" x-cloak class="mb-2 px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-[12px] text-red-600"
+                     x-text="sendError"></div>
                 <div class="flex items-end gap-2">
-                    <label class="p-2 rounded-xl hover:bg-surface-100 transition-colors cursor-pointer text-surface-400 hover:text-primary-600 flex-shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-                        <input type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.xls,.xlsx,.zip,.rar" class="hidden" @change="handleImageSelect($event)">
-                    </label>
                     <div class="flex-1 relative">
                         <textarea x-model="messageText"
                                   @keydown.enter.prevent="if(!$event.shiftKey) sendMessage()"
@@ -244,12 +237,20 @@
                                   rows="1"
                                   class="w-full px-3 py-2 text-[13px] bg-surface-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 resize-none transition-all"
                                   x-ref="messageInput"
-                                  @input="autoResize($event.target)"></textarea>
+                                  @input="sendError = null; autoResize($event.target)"></textarea>
                     </div>
                     <button @click="sendMessage()"
-                            :disabled="(!messageText.trim() && !imagePreview) || sending"
+                            :disabled="!messageText.trim() || sending"
                             class="p-2 rounded-xl bg-primary-600 text-white hover:bg-primary-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0 shadow-sm hover:shadow-md">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                        <span x-show="!sending">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                        </span>
+                        <span x-show="sending">
+                            <svg class="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </span>
                     </button>
                 </div>
             </div>

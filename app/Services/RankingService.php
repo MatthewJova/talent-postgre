@@ -3,51 +3,81 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\StudentExpTransaction;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Spatie\Permission\Models\Role;
 
 class RankingService
 {
+    private static function totalExpExpr(): string
+    {
+        return '(SELECT COALESCE(SUM(student_exp_transactions.amount), 0) FROM student_exp_transactions WHERE student_id = users.id)';
+    }
+
+    private static function levelExpr(): string
+    {
+        $totalExp = self::totalExpExpr();
+        return "(SELECT levels.level FROM levels WHERE levels.required_exp <= ({$totalExp}) ORDER BY levels.required_exp DESC LIMIT 1)";
+    }
+
+    private static function completedTasksExpr(): string
+    {
+        return "(SELECT COUNT(*) FROM task_assignments WHERE task_assignments.student_id = users.id AND task_assignments.status = 'completed')";
+    }
+
     private static function baseQuery(): \Illuminate\Database\Eloquent\Builder
     {
-        $totalExpExpr = '(SELECT COALESCE(SUM(student_exp_transactions.amount), 0) FROM student_exp_transactions WHERE student_id = users.id)';
-        $levelExpr = '(SELECT levels.level FROM levels WHERE levels.required_exp <= (' . $totalExpExpr . ') ORDER BY levels.required_exp DESC LIMIT 1)';
-
         return User::whereHas('roles', fn($q) => $q->where('name', 'Siswa'))
             ->select(
                 'users.id',
                 'users.name',
+                'users.email',
                 'users.avatar',
                 'users.class_name',
-                DB::raw("({$totalExpExpr}) as total_exp"),
-                DB::raw("COALESCE(({$levelExpr}), 1) as level")
+                'users.student_code',
+                DB::raw('(' . self::totalExpExpr() . ') as total_exp'),
+                DB::raw('COALESCE((' . self::levelExpr() . '), 1) as level'),
+                DB::raw('(' . self::completedTasksExpr() . ') as completed_tasks')
             )
             ->orderByDesc('total_exp');
     }
 
-    public static function getRankings(int $limit = 50, ?string $className = null, ?string $search = null): \Illuminate\Support\Collection
+    private static function applyFilters(\Illuminate\Database\Eloquent\Builder $query, ?string $className, ?string $search): void
     {
-        $query = self::baseQuery();
-
         if ($className) {
-            $query->where('class_name', $className);
+            $query->where('users.class_name', $className);
         }
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('student_code', 'like', "%{$search}%");
+                $q->where('users.name', 'like', "%{$search}%")
+                    ->orWhere('users.email', 'like', "%{$search}%")
+                    ->orWhere('users.student_code', 'like', "%{$search}%");
             });
         }
+    }
+
+    public static function getRankings(int $limit = 50, ?string $className = null, ?string $search = null): Collection
+    {
+        $query = self::baseQuery();
+        self::applyFilters($query, $className, $search);
 
         return $query->limit($limit)->get();
+    }
+
+    public static function getPaginatedRankings(int $perPage = 50, ?string $className = null, ?string $search = null): LengthAwarePaginator
+    {
+        $query = self::baseQuery();
+        self::applyFilters($query, $className, $search);
+
+        return $query->paginate($perPage)->withQueryString();
     }
 
     public static function getStudentRank(User $student): int
     {
         $totalExp = $student->expTransactions()->sum('amount');
         return User::whereHas('roles', fn($q) => $q->where('name', 'Siswa'))
-            ->whereRaw('(SELECT COALESCE(SUM(amount), 0) FROM student_exp_transactions WHERE student_id = users.id) > ?', [$totalExp])
+            ->whereRaw(self::totalExpExpr() . ' > ?', [$totalExp])
             ->count() + 1;
     }
 
@@ -68,27 +98,62 @@ class RankingService
     public static function getStats(?string $className = null): array
     {
         $query = User::whereHas('roles', fn($q) => $q->where('name', 'Siswa'));
+
         if ($className) {
             $query->where('class_name', $className);
         }
 
-        $totalStudents = $query->count();
-
-        $totalExpQuery = User::whereHas('roles', fn($q) => $q->where('name', 'Siswa'));
-        if ($className) {
-            $totalExpQuery->where('class_name', $className);
-        }
-        $totalExp = $totalExpQuery->join('student_exp_transactions', 'users.id', '=', 'student_exp_transactions.student_id')
-            ->sum('student_exp_transactions.amount');
+        $stats = (clone $query)
+            ->leftJoin('student_exp_transactions', 'users.id', '=', 'student_exp_transactions.student_id')
+            ->selectRaw('COUNT(DISTINCT users.id) as total_students')
+            ->selectRaw('COALESCE(SUM(student_exp_transactions.amount), 0) as total_exp')
+            ->first();
 
         return [
-            'total_students' => $totalStudents,
-            'total_exp' => (int) $totalExp,
+            'total_students' => (int) $stats->total_students,
+            'total_exp' => (int) $stats->total_exp,
         ];
     }
 
-    public static function getTopStudents(int $limit = 10): \Illuminate\Support\Collection
+    public static function getStatsAdvanced(?string $className = null): array
+    {
+        $query = User::whereHas('roles', fn($q) => $q->where('name', 'Siswa'));
+
+        if ($className) {
+            $query->where('class_name', $className);
+        }
+
+        $stats = (clone $query)
+            ->leftJoin('student_exp_transactions', 'users.id', '=', 'student_exp_transactions.student_id')
+            ->leftJoin('task_assignments', 'users.id', '=', 'task_assignments.student_id')
+            ->selectRaw('COUNT(DISTINCT users.id) as total_students')
+            ->selectRaw('COUNT(DISTINCT CASE WHEN ' . self::totalExpExpr() . ' > 0 THEN users.id END) as total_with_exp')
+            ->selectRaw('COUNT(DISTINCT CASE WHEN task_assignments.status = ? THEN task_assignments.id END) as total_completed', ['completed'])
+            ->first();
+
+        $totalClasses = (clone $query)
+            ->whereNotNull('class_name')
+            ->distinct()
+            ->count('class_name');
+
+        return [
+            'total_students' => (int) $stats->total_students,
+            'total_with_exp' => (int) $stats->total_with_exp,
+            'total_completed' => (int) $stats->total_completed,
+            'total_classes' => $totalClasses,
+        ];
+    }
+
+    public static function getTopStudents(int $limit = 10): Collection
     {
         return self::getRankings($limit);
+    }
+
+    public static function getClassNames(): Collection
+    {
+        return User::whereHas('roles', fn($q) => $q->where('name', 'Siswa'))
+            ->whereNotNull('class_name')
+            ->distinct()
+            ->pluck('class_name');
     }
 }

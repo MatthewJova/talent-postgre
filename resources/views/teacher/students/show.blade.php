@@ -20,7 +20,7 @@
             <div class="flex flex-col items-center text-center">
                 <div class="w-20 h-20 bg-primary-100 rounded-full flex items-center justify-center mb-3">
                     @if($user->avatar ?? null)
-                        <img src="{{ Storage::url($user->avatar) }}" alt="{{ $user->name }}" class="w-20 h-20 rounded-full object-cover">
+                        <img src="{{ (new \App\Services\FileStorageService)->getPublicUrl($user->avatar) }}" alt="{{ $user->name }}" class="w-20 h-20 rounded-full object-cover">
                     @else
                         <span class="text-primary-600 font-bold text-2xl">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
                     @endif

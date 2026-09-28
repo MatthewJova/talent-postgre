@@ -124,60 +124,60 @@
     </div>
 
     <!-- Top 3 Podium -->
-    @if($rankings->count() >= 3)
+    @if($topStudents->count() >= 3)
         <div class="grid grid-cols-3 gap-3 sm:gap-4">
             <!-- 2nd Place -->
             <div class="card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center">
                 <div class="relative mb-3">
                     <div class="w-14 h-14 bg-surface-100 rounded-full flex items-center justify-center">
-                        <span class="text-surface-600 font-bold text-lg">{{ strtoupper(substr($rankings[1]->name, 0, 1)) }}</span>
+                        <span class="text-surface-600 font-bold text-lg">{{ strtoupper(substr($topStudents[1]->name, 0, 1)) }}</span>
                     </div>
                     <div class="absolute -top-1 -right-1 w-6 h-6 bg-surface-400 rounded-full flex items-center justify-center shadow">
                         <i data-lucide="medal" class="w-3 h-3 text-white"></i>
                     </div>
                 </div>
-                <p class="text-[13px] font-bold text-surface-900 truncate max-w-full">{{ $rankings[1]->name }}</p>
-                @if($rankings[1]->class_name)
-                    <p class="text-[10px] text-surface-500">{{ $rankings[1]->class_name }}</p>
+                <p class="text-[13px] font-bold text-surface-900 truncate max-w-full">{{ $topStudents[1]->name }}</p>
+                @if($topStudents[1]->class_name)
+                    <p class="text-[10px] text-surface-500">{{ $topStudents[1]->class_name }}</p>
                 @endif
-                <p class="text-[11px] text-surface-500 mt-1">Lv.{{ $rankings[1]->level }}</p>
-                <p class="text-sm font-bold text-surface-700 mt-1">{{ number_format($rankings[1]->total_exp) }} EXP</p>
+                <p class="text-[11px] text-surface-500 mt-1">Lv.{{ $topStudents[1]->level }}</p>
+                <p class="text-sm font-bold text-surface-700 mt-1">{{ number_format($topStudents[1]->total_exp) }} EXP</p>
             </div>
 
             <!-- 1st Place -->
             <div class="bg-gradient-to-b from-yellow-50 to-white card border-yellow-200 rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center -mt-2 sm:-mt-3">
                 <div class="relative mb-3">
                     <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center ring-3 sm:ring-4 ring-yellow-300">
-                        <span class="text-yellow-600 font-bold text-xl">{{ strtoupper(substr($rankings[0]->name, 0, 1)) }}</span>
+                        <span class="text-yellow-600 font-bold text-xl">{{ strtoupper(substr($topStudents[0]->name, 0, 1)) }}</span>
                     </div>
                     <div class="absolute -top-2 -right-1 w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center shadow-lg">
                         <i data-lucide="crown" class="w-4 h-4 text-white"></i>
                     </div>
                 </div>
-                <p class="text-sm font-bold text-surface-900 truncate max-w-full">{{ $rankings[0]->name }}</p>
-                @if($rankings[0]->class_name)
-                    <p class="text-[10px] text-surface-500">{{ $rankings[0]->class_name }}</p>
+                <p class="text-sm font-bold text-surface-900 truncate max-w-full">{{ $topStudents[0]->name }}</p>
+                @if($topStudents[0]->class_name)
+                    <p class="text-[10px] text-surface-500">{{ $topStudents[0]->class_name }}</p>
                 @endif
-                <p class="text-[11px] text-surface-500 mt-1">Lv.{{ $rankings[0]->level }}</p>
-                <p class="text-sm font-bold text-yellow-600 mt-1">{{ number_format($rankings[0]->total_exp) }} EXP</p>
+                <p class="text-[11px] text-surface-500 mt-1">Lv.{{ $topStudents[0]->level }}</p>
+                <p class="text-sm font-bold text-yellow-600 mt-1">{{ number_format($topStudents[0]->total_exp) }} EXP</p>
             </div>
 
             <!-- 3rd Place -->
             <div class="card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center">
                 <div class="relative mb-3">
                     <div class="w-14 h-14 bg-orange-50 rounded-full flex items-center justify-center">
-                        <span class="text-orange-600 font-bold text-lg">{{ strtoupper(substr($rankings[2]->name, 0, 1)) }}</span>
+                        <span class="text-orange-600 font-bold text-lg">{{ strtoupper(substr($topStudents[2]->name, 0, 1)) }}</span>
                     </div>
                     <div class="absolute -top-1 -right-1 w-6 h-6 bg-orange-400 rounded-full flex items-center justify-center shadow">
                         <i data-lucide="award" class="w-3 h-3 text-white"></i>
                     </div>
                 </div>
-                <p class="text-[13px] font-bold text-surface-900 truncate max-w-full">{{ $rankings[2]->name }}</p>
-                @if($rankings[2]->class_name)
-                    <p class="text-[10px] text-surface-500">{{ $rankings[2]->class_name }}</p>
+                <p class="text-[13px] font-bold text-surface-900 truncate max-w-full">{{ $topStudents[2]->name }}</p>
+                @if($topStudents[2]->class_name)
+                    <p class="text-[10px] text-surface-500">{{ $topStudents[2]->class_name }}</p>
                 @endif
-                <p class="text-[11px] text-surface-500 mt-1">Lv.{{ $rankings[2]->level }}</p>
-                <p class="text-sm font-bold text-orange-600 mt-1">{{ number_format($rankings[2]->total_exp) }} EXP</p>
+                <p class="text-[11px] text-surface-500 mt-1">Lv.{{ $topStudents[2]->level }}</p>
+                <p class="text-sm font-bold text-orange-600 mt-1">{{ number_format($topStudents[2]->total_exp) }} EXP</p>
             </div>
         </div>
     @endif
@@ -201,7 +201,7 @@
                 <tbody>
                     @forelse($rankings as $index => $rank)
                         @php
-                            $rankNumber = $index + 1;
+                            $rankNumber = ($rankings->currentPage() - 1) * $rankings->perPage() + $index + 1;
                             $isCurrentUser = $rank->id === auth()->id();
                         @endphp
                         <tr class="table-row
@@ -263,13 +263,24 @@
                 </tbody>
             </table>
         </div>
+
+        @if($rankings->hasPages())
+            <div class="px-4 sm:px-6 py-4 border-t border-surface-200 bg-surface-50/50">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <p class="text-[11px] text-surface-400">
+                        Showing {{ $rankings->firstItem() }} to {{ $rankings->lastItem() }} of {{ $rankings->total() }} students
+                    </p>
+                    {{ $rankings->withQueryString()->links('pagination::tailwind') }}
+                </div>
+            </div>
+        @endif
     </div>
 
     <!-- Mobile Ranking Cards -->
     <div class="sm:hidden space-y-3">
         @forelse($rankings as $index => $rank)
             @php
-                $rankNumber = $index + 1;
+                $rankNumber = ($rankings->currentPage() - 1) * $rankings->perPage() + $index + 1;
                 $isCurrentUser = $rank->id === auth()->id();
             @endphp
             <div class="card rounded-2xl p-4 {{ $isCurrentUser ? 'ring-2 ring-primary-500 bg-primary-50/30' : '' }}">
@@ -325,6 +336,41 @@
                 <p class="text-[11px] text-surface-400 mt-1">Rankings will appear when students earn EXP</p>
             </div>
         @endforelse
+
+        @if($rankings->hasPages())
+            <div class="card rounded-2xl p-4">
+                <div class="flex items-center justify-between gap-3">
+                    <p class="text-[11px] text-surface-400">
+                        {{ $rankings->firstItem() }}-{{ $rankings->lastItem() }} of {{ $rankings->total() }}
+                    </p>
+                    <div class="flex items-center gap-2">
+                        @if($rankings->previousPageUrl())
+                            <a href="{{ $rankings->appends(request()->query())->previousPageUrl() }}"
+                               class="px-3 py-1.5 text-[11px] font-semibold text-surface-600 bg-surface-100 rounded-lg hover:bg-surface-200 transition-colors">
+                                Prev
+                            </a>
+                        @else
+                            <span class="px-3 py-1.5 text-[11px] font-semibold text-surface-300 bg-surface-50 rounded-lg cursor-not-allowed">
+                                Prev
+                            </span>
+                        @endif
+                        <span class="text-[11px] text-surface-500 font-medium">
+                            {{ $rankings->currentPage() }} / {{ $rankings->lastPage() }}
+                        </span>
+                        @if($rankings->nextPageUrl())
+                            <a href="{{ $rankings->appends(request()->query())->nextPageUrl() }}"
+                               class="px-3 py-1.5 text-[11px] font-semibold text-surface-600 bg-surface-100 rounded-lg hover:bg-surface-200 transition-colors">
+                                Next
+                            </a>
+                        @else
+                            <span class="px-3 py-1.5 text-[11px] font-semibold text-surface-300 bg-surface-50 rounded-lg cursor-not-allowed">
+                                Next
+                            </span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        @endif
     </div>
 </div>
 @endsection

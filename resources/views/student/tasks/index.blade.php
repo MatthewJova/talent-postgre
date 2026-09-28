@@ -176,7 +176,7 @@
                                     @if($isOverdue)
                                         Overdue: {{ $deadline->format('M d, Y') }}
                                     @elseif($isUrgent)
-                                        Due in {{ $deadline->diffInHours(now()) }}h
+                                        Due in {{ $deadline->diffForHumans(['parts' => 2]) }}
                                     @else
                                         Due: {{ $deadline->format('M d, Y') }}
                                     @endif
