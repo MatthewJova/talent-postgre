@@ -6,9 +6,10 @@
   "installCommand": "npm install && composer install --no-dev --optimize-autoloader",
   "functions": {
     "api/index.php": {
-      "runtime": "vercel-php@0.6.2",
+      "runtime": "vercel-php@0.7.4",
       "memory": 2048,
-      "maxDuration": 60
+      "maxDuration": 60,
+      "excludeFiles": "{node_modules/**}"
     }
   },
   "routes": [

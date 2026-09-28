@@ -53,7 +53,8 @@ class FileStorageService
             ? "{$this->basePath}/{$folder}/{$parentId}"
             : "{$this->basePath}/{$folder}";
 
-        $isImage = in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
+        $hasGd = extension_loaded('gd');
+        $isImage = $hasGd && in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
         $tempPath = null;
         $compressMs = 0;
         $putMs = 0;
@@ -83,6 +84,7 @@ class FileStorageService
             Log::info('file_storage_timing', [
                 'context' => $context,
                 'is_image' => $isImage,
+                'gd' => $hasGd,
                 'compress_ms' => $compressMs,
                 'put_ms' => $putMs,
             ]);
