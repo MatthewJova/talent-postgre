@@ -124,7 +124,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('login') }}" class="space-y-5">
+            <form method="POST" action="{{ route('login') }}" class="space-y-5" id="login-form">
                 @csrf
                 <div>
                     <label class="block text-[13px] font-medium text-gray-300 mb-2">Email Address</label>
@@ -159,9 +159,16 @@
                     </label>
                 </div>
 
-                <button type="submit"
-                        class="w-full py-3 btn-gradient text-white text-sm font-semibold rounded-xl">
-                    Masuk
+                <button type="submit" id="login-submit" aria-busy="false"
+                        class="w-full py-3 btn-gradient text-white text-sm font-semibold rounded-xl disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none">
+                    <span data-login-idle>Masuk</span>
+                    <span data-login-loading style="display:none" class="flex items-center justify-center gap-2">
+                        <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Memproses...
+                    </span>
                 </button>
             </form>
         </div>
@@ -172,7 +179,31 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() { lucide.createIcons(); });
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+
+            var form = document.getElementById('login-form');
+            if (!form) return;
+
+            var btn = document.getElementById('login-submit');
+            var idle = form.querySelector('[data-login-idle]');
+            var loading = form.querySelector('[data-login-loading]');
+            var busy = false;
+
+            function setLoading(on) {
+                busy = on;
+                if (btn) { btn.disabled = on; btn.setAttribute('aria-busy', on ? 'true' : 'false'); }
+                if (idle) idle.style.display = on ? 'none' : '';
+                if (loading) loading.style.display = on ? 'flex' : 'none';
+            }
+
+            form.addEventListener('submit', function (e) {
+                if (busy) { e.preventDefault(); return; }
+                setLoading(true);
+            });
+
+            window.addEventListener('pageshow', function () { setLoading(false); });
+        });
     </script>
 </body>
 </html>
