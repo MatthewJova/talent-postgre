@@ -26,10 +26,12 @@ class StudentController extends Controller
         $studentIds = $studentsRaw->pluck('id')->toArray();
         $progressBatch = ProgressService::getProgressDataForStudents($studentIds);
 
-        $students = $studentsRaw->map(fn($student) => [
-            'user' => $student,
-            'progress' => $progressBatch[$student->id] ?? ['total' => 0, 'completed' => 0, 'percentage' => 0],
-        ]);
+        $students = $studentsRaw->setCollection(
+            $studentsRaw->getCollection()->map(fn($student) => [
+                'user' => $student,
+                'progress' => $progressBatch[$student->id] ?? ['total' => 0, 'completed' => 0, 'percentage' => 0],
+            ])
+        );
 
         return view('teacher.students.index', compact('students'));
     }
