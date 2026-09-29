@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => \App\Http\Middleware\CheckPermission::class,
             'menu.visible' => \App\Http\Middleware\CheckMenuVisibility::class,
             'session.valid' => \App\Http\Middleware\EnsureSessionIsValid::class,
+            'own.dashboard' => \App\Http\Middleware\EnsureOwnDashboard::class,
         ]);
 
         $middleware->prepend(\App\Http\Middleware\EnsureSessionIsValid::class);

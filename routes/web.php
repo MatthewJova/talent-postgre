@@ -55,7 +55,7 @@ Route::middleware('auth')->group(function () {
 // Admin routes — permission-based access
 Route::middleware(['auth', 'menu.visible'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard')
-        ->middleware('permission:dashboard.view');
+        ->middleware(['permission:dashboard.view', 'own.dashboard']);
     Route::get('dashboard/chart-data', [AdminDashboardController::class, 'chartData'])->name('dashboard.chart-data')
         ->middleware('permission:dashboard.view');
 
@@ -147,7 +147,7 @@ Route::middleware(['auth', 'menu.visible'])->prefix('admin')->name('admin.')->gr
 // Teacher routes — permission-based access
 Route::middleware(['auth', 'menu.visible'])->prefix('teacher')->name('teacher.')->group(function () {
     Route::get('dashboard', [TeacherDashboardController::class, 'index'])->name('dashboard')
-        ->middleware('permission:dashboard.view');
+        ->middleware(['permission:dashboard.view', 'own.dashboard']);
     Route::get('tasks', [TeacherTaskController::class, 'index'])->name('tasks.index')
         ->middleware('permission:tasks.view');
     Route::get('tasks/create', [TeacherTaskController::class, 'create'])->name('tasks.create')
@@ -197,7 +197,7 @@ Route::middleware(['auth', 'menu.visible'])->prefix('teacher')->name('teacher.')
 // Student routes — permission-based access
 Route::middleware(['auth', 'menu.visible'])->prefix('student')->name('student.')->group(function () {
     Route::get('dashboard', [StudentDashboardController::class, 'index'])->name('dashboard')
-        ->middleware('permission:dashboard.view');
+        ->middleware(['permission:dashboard.view', 'own.dashboard']);
     Route::get('tasks', [StudentTaskController::class, 'index'])->name('tasks.index')
         ->middleware('permission:tasks.view');
     Route::get('tasks/{taskAssignment}', [StudentTaskController::class, 'show'])->name('tasks.show')
@@ -219,7 +219,7 @@ Route::middleware(['auth', 'menu.visible'])->prefix('student')->name('student.')
 // Generic dashboard route for custom roles
 // This route is used as a fallback for any role that doesn't have a specific dashboard
 Route::middleware(['auth', 'menu.visible'])->get('/generic/dashboard', [GenericDashboardController::class, 'index'])->name('generic.dashboard')
-    ->middleware('permission:dashboard.view');
+    ->middleware(['permission:dashboard.view', 'own.dashboard']);
 
 // Chat API routes — used by floating chat widget
 Route::middleware(['auth'])->prefix('chat')->name('chat.')->group(function () {

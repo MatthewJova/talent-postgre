@@ -13,7 +13,9 @@
     </style>
     <script>
         window.addEventListener('pageshow', function (e) {
-            if (e.persisted) location.reload();
+            if (!e.persisted) return;
+            var home = @js(auth()->check() ? auth()->user()->getDashboardRoute() : '');
+            if (home) { location.replace(home); } else { location.reload(); }
         });
     </script>
 </head>
@@ -45,7 +47,9 @@
 
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
                 @auth
-                    <a href="{{ auth()->user()->getDashboardRoute() }}" class="btn-primary w-full sm:w-auto">
+                    <a href="{{ auth()->user()->getDashboardRoute() }}"
+                       onclick="event.preventDefault(); location.replace(this.href)"
+                       class="btn-primary w-full sm:w-auto">
                         <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
                         Dashboard Saya
                     </a>
@@ -55,7 +59,7 @@
                         Login
                     </a>
                 @endauth
-                <button onclick="window.history.back()" class="btn-secondary w-full sm:w-auto">
+                <button onclick="location.replace(@js(auth()->check() ? auth()->user()->getDashboardRoute() : route('login')))" class="btn-secondary w-full sm:w-auto">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i>
                     Kembali
                 </button>

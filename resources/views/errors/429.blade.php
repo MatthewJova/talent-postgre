@@ -15,7 +15,9 @@
     </style>
     <script>
         window.addEventListener('pageshow', function (e) {
-            if (e.persisted) location.reload();
+            if (!e.persisted) return;
+            var home = @js(auth()->check() ? auth()->user()->getDashboardRoute() : '');
+            if (home) { location.replace(home); } else { location.reload(); }
         });
     </script>
 </head>
