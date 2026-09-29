@@ -82,7 +82,7 @@
                 </div>
                 <span class="badge bg-purple-50 text-purple-700">Rank</span>
             </div>
-            <p class="text-2xl font-bold text-surface-900">#{{ $ranking ?? '-' }}</p>
+            <p class="text-2xl font-bold text-surface-900">{{ $rankingLabel ?? '-' }}</p>
             <a href="{{ route('student.ranking.index') }}" class="text-[10px] text-primary-600 hover:text-primary-800 mt-1 inline-flex items-center font-semibold gap-0.5 transition-colors">
                 Lihat Leaderboard
                 <i data-lucide="arrow-right" class="w-3 h-3"></i>

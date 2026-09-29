@@ -32,7 +32,7 @@
                 </div>
                 <div>
                     <p class="text-white/70 text-[13px]">Your Ranking</p>
-                    <p class="text-3xl font-bold">#{{ $studentRank['rank'] ?? '-' }}</p>
+                    <p class="text-3xl font-bold">{{ $studentRank['rank_label'] ?? '-' }}</p>
                 </div>
             </div>
             <div class="text-right">
@@ -57,7 +57,7 @@
                 </div>
                 <span class="badge-primary">Rank</span>
             </div>
-            <p class="text-2xl font-bold text-surface-900">#{{ $studentRank['rank'] ?? '-' }}</p>
+            <p class="text-2xl font-bold text-surface-900">{{ $studentRank['rank_label'] ?? '-' }}</p>
             <p class="text-[11px] text-surface-500 mt-0.5">Your Position</p>
         </div>
         <div class="stat-card card rounded-2xl p-4">
@@ -132,9 +132,11 @@
                     <div class="w-14 h-14 bg-surface-100 rounded-full flex items-center justify-center">
                         <span class="text-surface-600 font-bold text-lg">{{ strtoupper(substr($topStudents[1]->name, 0, 1)) }}</span>
                     </div>
-                    <div class="absolute -top-1 -right-1 w-6 h-6 bg-surface-400 rounded-full flex items-center justify-center shadow">
-                        <i data-lucide="medal" class="w-3 h-3 text-white"></i>
-                    </div>
+                    @if($topStudents[1]->total_exp > 0)
+                        <div class="absolute -top-1 -right-1 w-6 h-6 bg-surface-400 rounded-full flex items-center justify-center shadow">
+                            <i data-lucide="medal" class="w-3 h-3 text-white"></i>
+                        </div>
+                    @endif
                 </div>
                 <p class="text-[13px] font-bold text-surface-900 truncate max-w-full">{{ $topStudents[1]->name }}</p>
                 @if($topStudents[1]->class_name)
@@ -145,21 +147,23 @@
             </div>
 
             <!-- 1st Place -->
-            <div class="bg-gradient-to-b from-yellow-50 to-white card border-yellow-200 rounded-2xl p-3 sm:p-5 flex flex-col min-w-0 items-center text-center -mt-2 sm:-mt-3">
+            <div class="{{ $topStudents[0]->total_exp > 0 ? 'bg-gradient-to-b from-yellow-50 to-white card border-yellow-200 rounded-2xl p-3 sm:p-5 flex flex-col min-w-0 items-center text-center -mt-2 sm:-mt-3' : 'card rounded-2xl p-3 sm:p-5 flex flex-col min-w-0 items-center text-center' }}">
                 <div class="relative mb-3">
-                    <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center ring-3 sm:ring-4 ring-yellow-300">
-                        <span class="text-yellow-600 font-bold text-xl">{{ strtoupper(substr($topStudents[0]->name, 0, 1)) }}</span>
+                    <div class="w-16 h-16 bg-surface-100 rounded-full flex items-center justify-center {{ $topStudents[0]->total_exp > 0 ? 'ring-3 sm:ring-4 ring-yellow-300' : '' }}">
+                        <span class="font-bold text-xl {{ $topStudents[0]->total_exp > 0 ? 'text-yellow-600' : 'text-surface-600' }}">{{ strtoupper(substr($topStudents[0]->name, 0, 1)) }}</span>
                     </div>
-                    <div class="absolute -top-2 -right-1 w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center shadow-lg">
-                        <i data-lucide="crown" class="w-4 h-4 text-white"></i>
-                    </div>
+                    @if($topStudents[0]->total_exp > 0)
+                        <div class="absolute -top-2 -right-1 w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center shadow-lg">
+                            <i data-lucide="crown" class="w-4 h-4 text-white"></i>
+                        </div>
+                    @endif
                 </div>
                 <p class="text-sm font-bold text-surface-900 truncate max-w-full">{{ $topStudents[0]->name }}</p>
                 @if($topStudents[0]->class_name)
                     <p class="text-[10px] text-surface-500">{{ $topStudents[0]->class_name }}</p>
                 @endif
                 <p class="text-[11px] text-surface-500 mt-1">Lv.{{ $topStudents[0]->level }}</p>
-                <p class="text-sm font-bold text-yellow-600 mt-1">{{ number_format($topStudents[0]->total_exp) }} EXP</p>
+                <p class="text-sm font-bold mt-1 {{ $topStudents[0]->total_exp > 0 ? 'text-yellow-600' : 'text-surface-700' }}">{{ number_format($topStudents[0]->total_exp) }} EXP</p>
             </div>
 
             <!-- 3rd Place -->
@@ -168,9 +172,11 @@
                     <div class="w-14 h-14 bg-orange-50 rounded-full flex items-center justify-center">
                         <span class="text-orange-600 font-bold text-lg">{{ strtoupper(substr($topStudents[2]->name, 0, 1)) }}</span>
                     </div>
-                    <div class="absolute -top-1 -right-1 w-6 h-6 bg-orange-400 rounded-full flex items-center justify-center shadow">
-                        <i data-lucide="award" class="w-3 h-3 text-white"></i>
-                    </div>
+                    @if($topStudents[2]->total_exp > 0)
+                        <div class="absolute -top-1 -right-1 w-6 h-6 bg-orange-400 rounded-full flex items-center justify-center shadow">
+                            <i data-lucide="award" class="w-3 h-3 text-white"></i>
+                        </div>
+                    @endif
                 </div>
                 <p class="text-[13px] font-bold text-surface-900 truncate max-w-full">{{ $topStudents[2]->name }}</p>
                 @if($topStudents[2]->class_name)
@@ -203,11 +209,14 @@
                         @php
                             $rankNumber = ($rankings->currentPage() - 1) * $rankings->perPage() + $index + 1;
                             $isCurrentUser = $rank->id === auth()->id();
+                            $hasExp = $rank->total_exp > 0;
                         @endphp
                         <tr class="table-row
-                            {{ $isCurrentUser ? 'bg-primary-50/50' : ($rankNumber === 1 ? 'bg-yellow-50/50' : ($rankNumber === 2 ? 'bg-surface-50/50' : ($rankNumber === 3 ? 'bg-orange-50/50' : ''))) }}">
+                            {{ $isCurrentUser ? 'bg-primary-50/50' : ($hasExp && $rankNumber === 1 ? 'bg-yellow-50/50' : ($hasExp && $rankNumber === 2 ? 'bg-surface-50/50' : ($hasExp && $rankNumber === 3 ? 'bg-orange-50/50' : ''))) }}">
                             <td class="table-cell text-center">
-                                @if($rankNumber <= 3)
+                                @if(!$hasExp)
+                                    <span class="text-[13px] font-semibold text-surface-400">-</span>
+                                @elseif($rankNumber <= 3)
                                     <div class="w-8 h-8 rounded-full flex items-center justify-center mx-auto
                                         {{ $rankNumber === 1 ? 'bg-yellow-100' : ($rankNumber === 2 ? 'bg-surface-100' : 'bg-orange-100') }}">
                                         <i data-lucide="{{ $rankNumber === 1 ? 'crown' : ($rankNumber === 2 ? 'medal' : 'award') }}"
@@ -220,8 +229,8 @@
                             <td class="table-cell">
                                 <div class="flex items-center gap-3">
                                     <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0
-                                        {{ $isCurrentUser ? 'bg-primary-200' : ($rankNumber <= 3 ? 'bg-primary-100' : 'bg-surface-100') }}">
-                                        <span class="text-[13px] font-semibold {{ $isCurrentUser ? 'text-primary-700' : ($rankNumber <= 3 ? 'text-primary-600' : 'text-surface-600') }}">
+                                        {{ $isCurrentUser ? 'bg-primary-200' : (($hasExp && $rankNumber <= 3) ? 'bg-primary-100' : 'bg-surface-100') }}">
+                                        <span class="text-[13px] font-semibold {{ $isCurrentUser ? 'text-primary-700' : (($hasExp && $rankNumber <= 3) ? 'text-primary-600' : 'text-surface-600') }}">
                                             {{ strtoupper(substr($rank->name, 0, 1)) }}
                                         </span>
                                     </div>
@@ -282,13 +291,16 @@
             @php
                 $rankNumber = ($rankings->currentPage() - 1) * $rankings->perPage() + $index + 1;
                 $isCurrentUser = $rank->id === auth()->id();
+                $hasExp = $rank->total_exp > 0;
             @endphp
             <div class="card rounded-2xl p-4 {{ $isCurrentUser ? 'ring-2 ring-primary-500 bg-primary-50/30' : '' }}">
                 <div class="flex items-center gap-3">
                     <!-- Rank -->
                     <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0
-                        {{ $rankNumber === 1 ? 'bg-yellow-100' : ($rankNumber === 2 ? 'bg-surface-100' : ($rankNumber === 3 ? 'bg-orange-100' : 'bg-surface-50')) }}">
-                        @if($rankNumber <= 3)
+                        {{ !$hasExp ? 'bg-surface-50' : ($rankNumber === 1 ? 'bg-yellow-100' : ($rankNumber === 2 ? 'bg-surface-100' : ($rankNumber === 3 ? 'bg-orange-100' : 'bg-surface-50'))) }}">
+                        @if(!$hasExp)
+                            <span class="text-[13px] font-bold text-surface-400">-</span>
+                        @elseif($rankNumber <= 3)
                             <i data-lucide="{{ $rankNumber === 1 ? 'crown' : ($rankNumber === 2 ? 'medal' : 'award') }}"
                                class="w-5 h-5 {{ $rankNumber === 1 ? 'text-yellow-600' : ($rankNumber === 2 ? 'text-surface-600' : 'text-orange-600') }}"></i>
                         @else

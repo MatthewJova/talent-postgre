@@ -39,6 +39,7 @@ class DashboardController extends Controller
             ->get();
 
         $ranking = RankingService::getStudentRank($student);
+        $rankingLabel = RankingService::rankLabel($ranking, $totalExp);
 
         return view('student.dashboard', compact(
             'student',
@@ -50,7 +51,8 @@ class DashboardController extends Controller
             'progressData',
             'currentTasks',
             'recentAchievements',
-            'ranking'
+            'ranking',
+            'rankingLabel'
         ));
     }
 }

@@ -114,8 +114,10 @@
                 @forelse($topStudents as $index => $student)
                     <div class="flex items-center gap-3 p-3 rounded-xl {{ !$loop->last ? 'border-b border-surface-50' : '' }}">
                         <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0
-                            {{ $index === 0 ? 'bg-gradient-to-br from-amber-400 to-amber-500' : ($index === 1 ? 'bg-gradient-to-br from-surface-300 to-surface-400' : ($index === 2 ? 'bg-gradient-to-br from-orange-400 to-orange-500' : 'bg-surface-100')) }}">
-                            @if($index < 3)
+                            {{ $student->total_exp <= 0 ? 'bg-surface-100' : ($index === 0 ? 'bg-gradient-to-br from-amber-400 to-amber-500' : ($index === 1 ? 'bg-gradient-to-br from-surface-300 to-surface-400' : ($index === 2 ? 'bg-gradient-to-br from-orange-400 to-orange-500' : 'bg-surface-100'))) }}">
+                            @if($student->total_exp <= 0)
+                                <span class="text-xs font-bold text-surface-400">-</span>
+                            @elseif($index < 3)
                                 <i data-lucide="{{ $index === 0 ? 'crown' : ($index === 1 ? 'medal' : 'award') }}" class="w-4 h-4 text-white"></i>
                             @else
                                 <span class="text-xs font-bold text-surface-500">{{ $index + 1 }}</span>

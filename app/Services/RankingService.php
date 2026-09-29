@@ -39,7 +39,8 @@ class RankingService
                 DB::raw('COALESCE((' . self::levelExpr() . '), 1) as level'),
                 DB::raw('(' . self::completedTasksExpr() . ') as completed_tasks')
             )
-            ->orderByDesc('total_exp');
+            ->orderByDesc('total_exp')
+            ->orderBy('users.id');
     }
 
     private static function applyFilters(\Illuminate\Database\Eloquent\Builder $query, ?string $className, ?string $search): void
@@ -73,22 +74,38 @@ class RankingService
         return $query->paginate($perPage)->withQueryString();
     }
 
-    public static function getStudentRank(User $student): int
+    public static function getStudentRank(User $student, ?string $className = null, ?string $search = null): int
     {
-        $totalExp = $student->expTransactions()->sum('amount');
-        return User::whereHas('roles', fn($q) => $q->where('name', 'Siswa'))
-            ->whereRaw(self::totalExpExpr() . ' > ?', [$totalExp])
+        $totalExp = (int) $student->expTransactions()->sum('amount');
+
+        $query = User::whereHas('roles', fn($q) => $q->where('name', 'Siswa'));
+        self::applyFilters($query, $className, $search);
+
+        return $query
+            ->where(function ($q) use ($totalExp, $student) {
+                $q->whereRaw(self::totalExpExpr() . ' > ?', [$totalExp])
+                    ->orWhere(function ($q2) use ($totalExp, $student) {
+                        $q2->whereRaw(self::totalExpExpr() . ' = ?', [$totalExp])
+                            ->where('users.id', '<', $student->id);
+                    });
+            })
             ->count() + 1;
     }
 
-    public static function getStudentRankData(User $student): array
+    public static function rankLabel(int $rank, $totalExp): string
     {
-        $totalExp = $student->expTransactions()->sum('amount');
-        $rank = self::getStudentRank($student);
+        return (int) $totalExp > 0 ? '#' . $rank : '-';
+    }
+
+    public static function getStudentRankData(User $student, ?string $className = null, ?string $search = null): array
+    {
+        $totalExp = (int) $student->expTransactions()->sum('amount');
+        $rank = self::getStudentRank($student, $className, $search);
         $levelData = $student->getLevelData();
 
         return [
             'rank' => $rank,
+            'rank_label' => self::rankLabel($rank, $totalExp),
             'total_exp' => $totalExp,
             'level' => $levelData['current_level']->name ?? 'Beginner',
             'level_number' => $levelData['current_level']->level ?? 1,

@@ -17,7 +17,7 @@ class RankingController extends Controller
 
         $topStudents = RankingService::getRankings(3, $className, $search);
         $rankings = RankingService::getPaginatedRankings(50, $className, $search);
-        $studentRank = RankingService::getStudentRankData($student);
+        $studentRank = RankingService::getStudentRankData($student, $className, $search);
         $stats = RankingService::getStats($className);
         $classNames = RankingService::getClassNames();
 
