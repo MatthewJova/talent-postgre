@@ -171,8 +171,8 @@
                                     <span class="text-[13px] font-medium text-surface-900">{{ $user->name }}</span>
                                 </div>
                             </td>
-                            <td class="table-cell text-[13px] text-surface-500">{{ $user->email }}</td>
-                            <td class="table-cell text-[13px] text-surface-500">{{ $user->username }}</td>
+                            <td class="table-cell text-[13px] text-surface-500 max-w-[200px] truncate">{{ $user->email }}</td>
+                            <td class="table-cell text-[13px] text-surface-500 max-w-[160px] truncate">{{ $user->username }}</td>
                             <td class="table-cell">
                                 @if($roleName === 'admin')
                                     <span class="badge-danger">{{ ucfirst($roleName) }}</span>
@@ -250,25 +250,25 @@
                 $roleName = $user->roles->first()?->name ?? '';
             @endphp
             <div class="card rounded-2xl p-4">
-                <div class="flex items-start justify-between mb-3">
-                    <div class="flex items-center gap-3">
+                <div class="flex items-start justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-3 min-w-0">
                         @if($user->avatar)
                             <img src="{{ (new \App\Services\FileStorageService)->getPublicUrl($user->avatar) }}"
                                  alt="{{ $user->name }}"
-                                 class="w-11 h-11 rounded-full object-cover ring-2 ring-surface-100">
+                                 class="w-11 h-11 rounded-full object-cover ring-2 ring-surface-100 shrink-0">
                         @else
-                            <div class="w-11 h-11 bg-gradient-to-br from-primary-500 to-purple-600 rounded-full flex items-center justify-center ring-2 ring-primary-500/20">
+                            <div class="w-11 h-11 bg-gradient-to-br from-primary-500 to-purple-600 rounded-full flex items-center justify-center ring-2 ring-primary-500/20 shrink-0">
                                 <span class="text-white font-bold text-sm">
                                     {{ strtoupper(substr($user->name, 0, 1)) }}
                                 </span>
                             </div>
                         @endif
-                        <div>
-                            <p class="text-[13px] font-semibold text-surface-900">{{ $user->name }}</p>
-                            <p class="text-[11px] text-surface-400">{{ $user->email }}</p>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[13px] font-semibold text-surface-900 truncate">{{ $user->name }}</p>
+                            <p class="text-[11px] text-surface-400 truncate">{{ $user->email }}</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-1 shrink-0">
                         <a href="{{ route($editRoute, $user) }}"
                            class="p-2 rounded-xl text-surface-400 hover:text-indigo-600 hover:bg-surface-100 transition-colors">
                             <i data-lucide="pencil" class="w-4 h-4"></i>

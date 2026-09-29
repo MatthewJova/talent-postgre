@@ -25,8 +25,8 @@
 
     <!-- Your Rank Card -->
     <div class="bg-gradient-to-r from-primary-600 to-purple-600 rounded-2xl p-5 sm:p-6 text-white">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-4 min-w-0">
                 <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm">
                     <i data-lucide="trophy" class="w-7 h-7 text-white"></i>
                 </div>
@@ -127,7 +127,7 @@
     @if($topStudents->count() >= 3)
         <div class="grid grid-cols-3 gap-3 sm:gap-4">
             <!-- 2nd Place -->
-            <div class="card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center">
+            <div class="card rounded-2xl p-3 sm:p-5 flex flex-col min-w-0 items-center text-center">
                 <div class="relative mb-3">
                     <div class="w-14 h-14 bg-surface-100 rounded-full flex items-center justify-center">
                         <span class="text-surface-600 font-bold text-lg">{{ strtoupper(substr($topStudents[1]->name, 0, 1)) }}</span>
@@ -145,7 +145,7 @@
             </div>
 
             <!-- 1st Place -->
-            <div class="bg-gradient-to-b from-yellow-50 to-white card border-yellow-200 rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center -mt-2 sm:-mt-3">
+            <div class="bg-gradient-to-b from-yellow-50 to-white card border-yellow-200 rounded-2xl p-3 sm:p-5 flex flex-col min-w-0 items-center text-center -mt-2 sm:-mt-3">
                 <div class="relative mb-3">
                     <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center ring-3 sm:ring-4 ring-yellow-300">
                         <span class="text-yellow-600 font-bold text-xl">{{ strtoupper(substr($topStudents[0]->name, 0, 1)) }}</span>
@@ -163,7 +163,7 @@
             </div>
 
             <!-- 3rd Place -->
-            <div class="card rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center">
+            <div class="card rounded-2xl p-3 sm:p-5 flex flex-col min-w-0 items-center text-center">
                 <div class="relative mb-3">
                     <div class="w-14 h-14 bg-orange-50 rounded-full flex items-center justify-center">
                         <span class="text-orange-600 font-bold text-lg">{{ strtoupper(substr($topStudents[2]->name, 0, 1)) }}</span>

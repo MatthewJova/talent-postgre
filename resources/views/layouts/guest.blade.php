@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0f172a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,8 +15,8 @@
     <script defer src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/pwa.js'])
     <style>
-        html { overflow-x: hidden; }
-        body { overflow-x: hidden; position: relative; width: 100%; }
+        html { overflow-x: hidden; touch-action: manipulation; }
+        body { overflow-x: hidden; position: relative; width: 100%; touch-action: manipulation; }
         .bg-mesh {
             background-color: #0a0a1a;
             background-image:
@@ -71,6 +71,12 @@
             background-size: 60px 60px;
         }
     </style>
+    <script>
+        // iOS Safari ignores user-scalable=no — block pinch zoom via gesture events.
+        ['gesturestart', 'gesturechange'].forEach(function (evt) {
+            document.addEventListener(evt, function (e) { e.preventDefault(); });
+        });
+    </script>
 </head>
 <body class="bg-mesh grid-bg min-h-screen flex items-center justify-center p-4 antialiased">
     <!-- Floating Orbs -->

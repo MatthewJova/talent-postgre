@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0f172a">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,7 +36,14 @@
     </script>
     <style>
         [x-cloak] { display: none !important; }
+        html, body { touch-action: manipulation; overscroll-behavior-x: none; }
     </style>
+    <script>
+        // iOS Safari ignores user-scalable=no — block pinch zoom via gesture events.
+        ['gesturestart', 'gesturechange'].forEach(function (evt) {
+            document.addEventListener(evt, function (e) { e.preventDefault(); });
+        });
+    </script>
 </head>
 <body class="bg-surface-50 font-sans antialiased text-surface-800">
     @php
@@ -48,7 +55,7 @@
         $roleName = $user->getRoleNames()->first() ?? 'User';
     @endphp
 
-    <div x-data="{ sidebarOpen: false }" class="flex min-h-screen" x-init="$watch(sidebarOpen, open => { document.body.style.overflow = open ? 'hidden' : ''; })" @keydown.escape.window="sidebarOpen = false">
+    <div x-data="{ sidebarOpen: false }" class="flex min-h-screen overflow-x-clip" x-init="$watch(sidebarOpen, open => { document.body.style.overflow = open ? 'hidden' : ''; })" @keydown.escape.window="sidebarOpen = false">
 
         <!-- Mobile Overlay -->
         <div x-show="sidebarOpen" x-cloak
@@ -145,7 +152,7 @@
         </aside>
 
         <!-- Main Content -->
-        <div class="flex-1 flex flex-col min-h-screen lg:min-w-0">
+        <div class="flex-1 flex flex-col min-h-screen min-w-0">
 
             <!-- Top Bar -->
             <header class="sticky top-0 z-30 bg-white/70 backdrop-blur-xl border-b border-gray-200/50">

@@ -116,7 +116,7 @@
     @if($topStudents->count() >= 3)
         <div class="grid grid-cols-3 gap-3 sm:gap-4">
             <!-- 2nd Place -->
-            <div class="card p-4 sm:p-6 flex flex-col items-center text-center">
+            <div class="card p-3 sm:p-6 flex flex-col min-w-0 items-center text-center">
                 <div class="relative mb-3">
                     <div class="w-14 h-14 sm:w-16 sm:h-16 bg-surface-100 rounded-full flex items-center justify-center">
                         @if($topStudents[1]->avatar ?? null)
@@ -140,7 +140,7 @@
             </div>
 
             <!-- 1st Place -->
-            <div class="bg-gradient-to-b from-yellow-50 to-white card border-yellow-200 p-4 sm:p-6 flex flex-col items-center text-center -mt-2 sm:-mt-4">
+            <div class="bg-gradient-to-b from-yellow-50 to-white card border-yellow-200 p-3 sm:p-6 flex flex-col min-w-0 items-center text-center -mt-2 sm:-mt-4">
                 <div class="relative mb-3">
                     <div class="w-16 h-16 sm:w-20 sm:h-20 bg-yellow-100 rounded-full flex items-center justify-center ring-3 sm:ring-4 ring-yellow-300">
                         @if($topStudents[0]->avatar ?? null)
@@ -164,7 +164,7 @@
             </div>
 
             <!-- 3rd Place -->
-            <div class="card p-4 sm:p-6 flex flex-col items-center text-center">
+            <div class="card p-3 sm:p-6 flex flex-col min-w-0 items-center text-center">
                 <div class="relative mb-3">
                     <div class="w-14 h-14 sm:w-16 sm:h-16 bg-orange-50 rounded-full flex items-center justify-center">
                         @if($topStudents[2]->avatar ?? null)
