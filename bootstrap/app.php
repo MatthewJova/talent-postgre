@@ -40,12 +40,29 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->renderable(function (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
-            if ($e->getStatusCode() === 403) {
-                if (request()->expectsJson()) {
-                    return response()->json(['message' => 'Forbidden.'], 403);
-                }
+            if ($e->getStatusCode() !== 403) {
+                return null;
+            }
+
+            if (request()->expectsJson()) {
+                return response()->json(['message' => 'Forbidden.'], 403);
+            }
+
+            // HTML navigations (e.g. browser Back into another account's history)
+            // must never dead-end on a 403 — bounce to the user's own dashboard.
+            if (!auth()->check()) {
+                return redirect()->route('login');
+            }
+
+            $targetPath = parse_url(auth()->user()->getDashboardRoute(), PHP_URL_PATH);
+            $currentPath = '/'.request()->path();
+
+            // Anti-loop: dashboard itself forbidden, or no valid home for this user.
+            if (!$targetPath || $targetPath === $currentPath || $targetPath === '/login' || $targetPath === '/') {
                 return response()->view('errors.403', [], 403);
             }
+
+            return redirect($targetPath)->with('info', 'Anda tidak memiliki akses ke halaman tersebut.');
         });
 
         $exceptions->renderable(function (\Exception $e) {
