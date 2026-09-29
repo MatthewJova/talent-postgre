@@ -124,67 +124,69 @@
     </div>
 
     <!-- Top 3 Podium -->
-    @if($topStudents->count() >= 3)
-        <div class="grid grid-cols-3 gap-3 sm:gap-4">
+    @php
+        $podium = $topStudents->filter(fn($s) => $s->total_exp > 0)->values();
+        $podiumCount = $podium->count();
+    @endphp
+    @if($podiumCount > 0)
+        <div class="grid gap-3 sm:gap-4 {{ $podiumCount === 1 ? 'grid-cols-1 max-w-md mx-auto' : ($podiumCount === 2 ? 'grid-cols-2' : 'grid-cols-3') }}">
+            @if($podiumCount >= 2)
             <!-- 2nd Place -->
-            <div class="card rounded-2xl p-3 sm:p-5 flex flex-col min-w-0 items-center text-center">
+            <div class="{{ $podiumCount === 2 ? 'order-2 ' : '' }}card rounded-2xl p-3 sm:p-5 flex flex-col min-w-0 items-center text-center">
                 <div class="relative mb-3">
                     <div class="w-14 h-14 bg-surface-100 rounded-full flex items-center justify-center">
-                        <span class="text-surface-600 font-bold text-lg">{{ strtoupper(substr($topStudents[1]->name, 0, 1)) }}</span>
+                        <span class="text-surface-600 font-bold text-lg">{{ strtoupper(substr($podium[1]->name, 0, 1)) }}</span>
                     </div>
-                    @if($topStudents[1]->total_exp > 0)
-                        <div class="absolute -top-1 -right-1 w-6 h-6 bg-surface-400 rounded-full flex items-center justify-center shadow">
-                            <i data-lucide="medal" class="w-3 h-3 text-white"></i>
-                        </div>
-                    @endif
+                    <div class="absolute -top-1 -right-1 w-6 h-6 bg-surface-400 rounded-full flex items-center justify-center shadow">
+                        <i data-lucide="medal" class="w-3 h-3 text-white"></i>
+                    </div>
                 </div>
-                <p class="text-[13px] font-bold text-surface-900 truncate max-w-full">{{ $topStudents[1]->name }}</p>
-                @if($topStudents[1]->class_name)
-                    <p class="text-[10px] text-surface-500">{{ $topStudents[1]->class_name }}</p>
+                <p class="text-[13px] font-bold text-surface-900 truncate max-w-full">{{ $podium[1]->name }}</p>
+                @if($podium[1]->class_name)
+                    <p class="text-[10px] text-surface-500">{{ $podium[1]->class_name }}</p>
                 @endif
-                <p class="text-[11px] text-surface-500 mt-1">Lv.{{ $topStudents[1]->level }}</p>
-                <p class="text-sm font-bold text-surface-700 mt-1">{{ number_format($topStudents[1]->total_exp) }} EXP</p>
+                <p class="text-[11px] text-surface-500 mt-1">Lv.{{ $podium[1]->level }}</p>
+                <p class="text-sm font-bold text-surface-700 mt-1">{{ number_format($podium[1]->total_exp) }} EXP</p>
             </div>
+            @endif
 
             <!-- 1st Place -->
-            <div class="{{ $topStudents[0]->total_exp > 0 ? 'bg-gradient-to-b from-yellow-50 to-white card border-yellow-200 rounded-2xl p-3 sm:p-5 flex flex-col min-w-0 items-center text-center -mt-2 sm:-mt-3' : 'card rounded-2xl p-3 sm:p-5 flex flex-col min-w-0 items-center text-center' }}">
+            <div class="{{ $podiumCount === 2 ? 'order-1 ' : '' }}bg-gradient-to-b from-yellow-50 to-white card border-yellow-200 rounded-2xl p-3 sm:p-5 flex flex-col min-w-0 items-center text-center -mt-2 sm:-mt-3">
                 <div class="relative mb-3">
-                    <div class="w-16 h-16 bg-surface-100 rounded-full flex items-center justify-center {{ $topStudents[0]->total_exp > 0 ? 'ring-3 sm:ring-4 ring-yellow-300' : '' }}">
-                        <span class="font-bold text-xl {{ $topStudents[0]->total_exp > 0 ? 'text-yellow-600' : 'text-surface-600' }}">{{ strtoupper(substr($topStudents[0]->name, 0, 1)) }}</span>
+                    <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center ring-3 sm:ring-4 ring-yellow-300">
+                        <span class="text-yellow-600 font-bold text-xl">{{ strtoupper(substr($podium[0]->name, 0, 1)) }}</span>
                     </div>
-                    @if($topStudents[0]->total_exp > 0)
-                        <div class="absolute -top-2 -right-1 w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center shadow-lg">
-                            <i data-lucide="crown" class="w-4 h-4 text-white"></i>
-                        </div>
-                    @endif
+                    <div class="absolute -top-2 -right-1 w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center shadow-lg">
+                        <i data-lucide="crown" class="w-4 h-4 text-white"></i>
+                    </div>
                 </div>
-                <p class="text-sm font-bold text-surface-900 truncate max-w-full">{{ $topStudents[0]->name }}</p>
-                @if($topStudents[0]->class_name)
-                    <p class="text-[10px] text-surface-500">{{ $topStudents[0]->class_name }}</p>
+                <p class="text-sm font-bold text-surface-900 truncate max-w-full">{{ $podium[0]->name }}</p>
+                @if($podium[0]->class_name)
+                    <p class="text-[10px] text-surface-500">{{ $podium[0]->class_name }}</p>
                 @endif
-                <p class="text-[11px] text-surface-500 mt-1">Lv.{{ $topStudents[0]->level }}</p>
-                <p class="text-sm font-bold mt-1 {{ $topStudents[0]->total_exp > 0 ? 'text-yellow-600' : 'text-surface-700' }}">{{ number_format($topStudents[0]->total_exp) }} EXP</p>
+                <p class="text-[11px] text-surface-500 mt-1">Lv.{{ $podium[0]->level }}</p>
+                <p class="text-sm font-bold text-yellow-600 mt-1">{{ number_format($podium[0]->total_exp) }} EXP</p>
             </div>
 
+            @if($podiumCount >= 3)
             <!-- 3rd Place -->
             <div class="card rounded-2xl p-3 sm:p-5 flex flex-col min-w-0 items-center text-center">
                 <div class="relative mb-3">
                     <div class="w-14 h-14 bg-orange-50 rounded-full flex items-center justify-center">
-                        <span class="text-orange-600 font-bold text-lg">{{ strtoupper(substr($topStudents[2]->name, 0, 1)) }}</span>
+                        <span class="text-orange-600 font-bold text-lg">{{ strtoupper(substr($podium[2]->name, 0, 1)) }}</span>
                     </div>
-                    @if($topStudents[2]->total_exp > 0)
-                        <div class="absolute -top-1 -right-1 w-6 h-6 bg-orange-400 rounded-full flex items-center justify-center shadow">
-                            <i data-lucide="award" class="w-3 h-3 text-white"></i>
-                        </div>
-                    @endif
+                    <div class="absolute -top-1 -right-1 w-6 h-6 bg-orange-400 rounded-full flex items-center justify-center shadow">
+                        <i data-lucide="award" class="w-3 h-3 text-white"></i>
+                    </div>
                 </div>
-                <p class="text-[13px] font-bold text-surface-900 truncate max-w-full">{{ $topStudents[2]->name }}</p>
-                @if($topStudents[2]->class_name)
-                    <p class="text-[10px] text-surface-500">{{ $topStudents[2]->class_name }}</p>
+                <p class="text-[13px] font-bold text-surface-900 truncate max-w-full">{{ $podium[2]->name }}</p>
+                @if($podium[2]->class_name)
+                    <p class="text-[10px] text-surface-500">{{ $podium[2]->class_name }}</p>
                 @endif
-                <p class="text-[11px] text-surface-500 mt-1">Lv.{{ $topStudents[2]->level }}</p>
-                <p class="text-sm font-bold text-orange-600 mt-1">{{ number_format($topStudents[2]->total_exp) }} EXP</p>
+                <p class="text-[11px] text-surface-500 mt-1">Lv.{{ $podium[2]->level }}</p>
+                <p class="text-sm font-bold text-orange-600 mt-1">{{ number_format($podium[2]->total_exp) }} EXP</p>
             </div>
+            @endif
         </div>
     @endif
 
