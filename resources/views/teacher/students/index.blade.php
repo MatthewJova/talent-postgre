@@ -3,7 +3,7 @@
 @section('title', 'Students')
 
 @section('content')
-<div class="flex flex-col gap-6">
+<div x-data x-init="$nextTick(() => lucide.createIcons())" class="flex flex-col gap-6">
     <div class="flex items-center justify-between">
         <div>
             <h1 class="page-title">Students</h1>

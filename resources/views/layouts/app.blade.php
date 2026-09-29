@@ -19,6 +19,9 @@
     <script defer src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            // Render lucide icons on every page (safety net for pages that forget x-init)
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+
             // Global 401 handler — redirect to login on session expiry
             var originalFetch = window.fetch;
             window.fetch = function() {

@@ -3,7 +3,7 @@
 @section('title', $user->name . ' - Student Profile')
 
 @section('content')
-<div class="flex flex-col gap-6">
+<div x-data x-init="$nextTick(() => lucide.createIcons())" class="flex flex-col gap-6">
     <div class="flex items-center gap-3">
         <a href="{{ route('teacher.students.index') }}" class="p-2 text-surface-400 hover:text-surface-600 hover:bg-surface-100 rounded-xl transition-colors">
             <i data-lucide="arrow-left" class="w-5 h-5"></i>
