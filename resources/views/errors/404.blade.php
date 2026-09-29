@@ -11,6 +11,11 @@
         [x-cloak] { display: none !important; }
         .error-gradient { background: linear-gradient(135deg, #6366f1, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     </style>
+    <script>
+        window.addEventListener('pageshow', function (e) {
+            if (e.persisted) location.reload();
+        });
+    </script>
 </head>
 <body class="bg-surface-50 font-sans antialiased min-h-screen flex items-center justify-center">
     <div x-data="notFoundPage()" x-init="$nextTick(() => lucide.createIcons())" class="w-full max-w-md mx-4 text-center">

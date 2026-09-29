@@ -76,6 +76,10 @@
         ['gesturestart', 'gesturechange'].forEach(function (evt) {
             document.addEventListener(evt, function (e) { e.preventDefault(); });
         });
+
+        window.addEventListener('pageshow', function (e) {
+            if (e.persisted) location.reload();
+        });
     </script>
 </head>
 <body class="bg-mesh grid-bg min-h-screen flex items-center justify-center p-4 antialiased">
@@ -202,12 +206,7 @@
                 setLoading(true);
             });
 
-            window.addEventListener('pageshow', function (e) {
-                // Restored from bfcache — revalidate with server so an
-                // authenticated user gets bounced to the dashboard.
-                if (e.persisted) { location.reload(); return; }
-                setLoading(false);
-            });
+            window.addEventListener('pageshow', function () { setLoading(false); });
         });
     </script>
 </body>

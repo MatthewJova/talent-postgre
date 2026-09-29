@@ -14,6 +14,11 @@
         .countdown-ring { stroke-dasharray: 283; stroke-dashoffset: 283; animation: countdown 5s linear forwards; }
         @keyframes countdown { to { stroke-dashoffset: 0; } }
     </style>
+    <script>
+        window.addEventListener('pageshow', function (e) {
+            if (e.persisted) location.reload();
+        });
+    </script>
 </head>
 <body class="bg-surface-50 font-sans antialiased min-h-screen flex items-center justify-center">
     <div x-data="errorPage()" x-init="init()" class="w-full max-w-md mx-4 text-center">

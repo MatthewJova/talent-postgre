@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'talent-it-v1';
+const CACHE_VERSION = 'talent-it-v2';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const NAVIGATION_CACHE = `${CACHE_VERSION}-nav`;
 
@@ -57,11 +57,25 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(
             fetch(request)
                 .then((response) => {
-                    const clone = response.clone();
-                    caches.open(NAVIGATION_CACHE).then((cache) => cache.put(request, clone));
+                    // Never persist redirected responses (e.g. '/' → '/login' would
+                    // store the login HTML under the wrong key) or the login page.
+                    const isLoginPage = url.pathname === '/login';
+                    if (response.ok && !response.redirected && !isLoginPage) {
+                        const clone = response.clone();
+                        caches.open(NAVIGATION_CACHE).then((cache) => cache.put(request, clone));
+                    }
                     return response;
                 })
-                .catch(() => caches.match('/'))
+                .catch(() =>
+                    caches.match(request).then((cached) =>
+                        cached || new Response(
+                            '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Offline</title></head>' +
+                            '<body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center;padding:1rem">' +
+                            '<p>Anda sedang offline. Silakan coba lagi saat koneksi tersedia.</p></body></html>',
+                            { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+                        )
+                    )
+                )
         );
         return;
     }
