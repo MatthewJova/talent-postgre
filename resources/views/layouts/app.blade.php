@@ -411,6 +411,12 @@
     </div>
 
     <script>
+        // Restored from bfcache (Back/Forward after logout) — revalidate so the
+        // auth middleware redirects to the login page instead of showing stale content.
+        window.addEventListener('pageshow', function (e) {
+            if (e.persisted) location.reload();
+        });
+
         function markAsRead(url) {
             return fetch(url, {
                 method: 'POST',

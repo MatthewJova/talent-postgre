@@ -202,7 +202,12 @@
                 setLoading(true);
             });
 
-            window.addEventListener('pageshow', function () { setLoading(false); });
+            window.addEventListener('pageshow', function (e) {
+                // Restored from bfcache — revalidate with server so an
+                // authenticated user gets bounced to the dashboard.
+                if (e.persisted) { location.reload(); return; }
+                setLoading(false);
+            });
         });
     </script>
 </body>
