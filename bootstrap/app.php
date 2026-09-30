@@ -66,7 +66,32 @@ return Application::configure(basePath: dirname(__DIR__))
             return redirect($targetPath)->with('info', 'Anda tidak memiliki akses ke halaman tersebut.');
         });
 
+        $exceptions->renderable(function (\Illuminate\Auth\AuthenticationException $e) {
+            if (request()->expectsJson()) {
+                return response()->json(['message' => 'Unauthenticated.', 'expired' => true], 401);
+            }
+            return null;
+        });
+
+        $exceptions->renderable(function (\Illuminate\Validation\ValidationException $e) {
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'errors' => $e->errors(),
+                ], 422);
+            }
+            return null;
+        });
+
         $exceptions->renderable(function (\Exception $e) {
+            // Let Laravel's default renderer handle HTTP statuses (404/405/419),
+            // validation redirects and authentication redirects.
+            if ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpException
+                || $e instanceof \Illuminate\Validation\ValidationException
+                || $e instanceof \Illuminate\Auth\AuthenticationException) {
+                return null;
+            }
+
             if (request()->expectsJson()) {
                 return response()->json(['message' => 'Internal server error.'], 500);
             }

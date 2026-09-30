@@ -11,7 +11,7 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('admin.settings.update') }}" @submit.prevent="saveSettings()">
+    <form method="POST" action="{{ route('admin.settings.update') }}" x-ref="form" @submit.prevent="saveSettings($event)">
         @csrf
 
         @foreach($settings as $groupName => $groupSettings)
@@ -132,19 +132,19 @@ function settingsManager() {
         toggleSetting(key) {
             this.settings[key] = (this.settings[key] === '1' || this.settings[key] === 'true') ? '0' : '1';
         },
-        async saveSettings() {
+        async saveSettings(event) {
             this.saving = true;
             this.message = '';
-            const form = this.$el.querySelector('form');
-            const formData = new FormData(form);
             try {
+                const form = event.target;
                 const res = await fetch(form.action, {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                         'Accept': 'application/json'
                     },
-                    body: formData
+                    body: new FormData(form),
+                    signal: AbortSignal.timeout(20000)
                 });
                 const data = await res.json().catch(() => ({}));
                 if (res.ok) {
@@ -156,10 +156,14 @@ function settingsManager() {
                     this.messageType = 'error';
                 }
             } catch (e) {
-                this.message = 'An error occurred.';
+                console.error('saveSettings failed:', e);
+                this.message = e && e.name === 'TimeoutError'
+                    ? 'Request timed out. Please try again.'
+                    : 'An error occurred.';
                 this.messageType = 'error';
+            } finally {
+                this.saving = false;
             }
-            this.saving = false;
         }
     }
 }
