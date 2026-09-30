@@ -13,7 +13,6 @@
 
     <form method="POST" action="{{ route('admin.settings.update') }}" @submit.prevent="saveSettings()">
         @csrf
-        @method('PUT')
 
         @foreach($settings as $groupName => $groupSettings)
             <div class="card mb-6 overflow-hidden">
@@ -143,15 +142,17 @@ function settingsManager() {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        'X-HTTP-Method-Override': 'PUT'
+                        'Accept': 'application/json'
                     },
                     body: formData
                 });
+                const data = await res.json().catch(() => ({}));
                 if (res.ok) {
-                    this.message = 'Settings saved successfully.';
+                    this.message = data.message || 'Settings saved successfully.';
                     this.messageType = 'success';
                 } else {
-                    this.message = 'Failed to save settings.';
+                    const errors = data.errors ? Object.values(data.errors).flat() : [];
+                    this.message = errors[0] || data.message || 'Failed to save settings.';
                     this.messageType = 'error';
                 }
             } catch (e) {
