@@ -64,7 +64,14 @@ RUN rm -f /etc/nginx/sites-enabled/default
 
 RUN chown -R www-data:www-data \
     /var/www/storage \
-    /var/www/bootstrap/cache
+    /var/www/bootstrap/cache \
+    && mkdir -p \
+    /var/www/storage/framework/views \
+    /var/www/storage/framework/cache/data \
+    /var/www/storage/framework/sessions \
+    /var/www/storage/logs \
+    && chown -R www-data:www-data /var/www/storage \
+    && chmod -R 0777 /var/www/storage
 
 ENV APP_ENV=production
 ENV APP_DEBUG=false
@@ -73,4 +80,4 @@ ENV APP_DEBUG=false
 # Locally we default to 10000.
 EXPOSE 80
 
-CMD ["sh", "-c", "php-fpm -D && sed -i \"s/listen 10000;/listen ${PORT:-80};/g\" /etc/nginx/conf.d/default.conf && sed -i \"s/listen \\[::\\]:10000;/listen [::]:${PORT:-80};/g\" /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"]
+CMD ["sh", "-c", "id && ls -lan /var/www/storage /var/www/storage/framework /var/www/storage/framework/views && (touch /var/www/storage/framework/views/.writetest && echo STORAGE_WRITE_OK || echo STORAGE_WRITE_FAIL); php-fpm -D && sed -i \"s/listen 10000;/listen ${PORT:-80};/g\" /etc/nginx/conf.d/default.conf && sed -i \"s/listen \\[::\\]:10000;/listen [::]:${PORT:-80};/g\" /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"]
