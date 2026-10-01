@@ -181,10 +181,12 @@
                         <div class="p-3 bg-surface-50 rounded-xl">
                             <span class="text-[13px] text-surface-500 font-medium">Status</span>
                             <div class="mt-1">
-                                @if($submission->evaluation->status === 'approved')
+                                @if($submission->status === 'approved')
                                     <span class="badge-success">Approved</span>
-                                @else
+                                @elseif($submission->status === 'needs_revision')
                                     <span class="badge-danger">Needs Revision</span>
+                                @else
+                                    <span class="badge-warning">Pending</span>
                                 @endif
                             </div>
                         </div>

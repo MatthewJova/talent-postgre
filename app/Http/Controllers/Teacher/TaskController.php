@@ -176,6 +176,8 @@ class TaskController extends Controller
 
         $task->update($validated);
 
+        TaskAssignment::where('task_id', $task->id)->update(['deadline' => $task->deadline]);
+
         if ($studentsIds !== null) {
             $existingAssignedIds = $task->assignments->pluck('student_id')->toArray();
 
